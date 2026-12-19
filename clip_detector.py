@@ -18,6 +18,7 @@ import threading
 import unicodedata
 import subprocess
 import numpy as np
+import quiet
 import transcript_cache
 
 SR = 16000  # analysis sample rate
@@ -93,6 +94,8 @@ def transcribe(audio, model_size, language, prompt="", device="auto"):
 
     def beat():  # status line every 5 s, even while the model loads or a hard part is decoded
         while not done.wait(5):
+            if quiet.PAUSED:  # quiet.py prints its own status while it waits
+                continue
             el = time.time() - st["t0"]
             if st["stage"] == "Loading model":
                 print(f"@@Loading model ({int(el)} s)", flush=True)
@@ -122,6 +125,7 @@ def transcribe(audio, model_size, language, prompt="", device="auto"):
         segs, _ = model.transcribe(audio, **kw)
         out = []
         for s in segs:
+            quiet.tick()  # quiet mode: wait a little / pause while DaVinci Resolve runs (no effect otherwise)
             out.append((s.start, s.end, s.text.strip(),
                         [(w.start, w.end, w.word) for w in (s.words or [])]))
             st["pct"] = min(100.0, 100 * s.end / total)
@@ -266,7 +270,9 @@ def main():
     ap.add_argument("--format", default="mp4", choices=["mp4", "mov", "mkv"], help="container of the cut clips")
     ap.add_argument("--no-cut", action="store_true", help="timestamps only, no cutting")
     ap.add_argument("--out", default="clips")
+    quiet.add_args(ap)
     args = ap.parse_args()
+    quiet.setup_from(args)
 
     if args.config:
         with open(args.config, encoding="utf-8") as f:

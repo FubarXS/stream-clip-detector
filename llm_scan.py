@@ -10,6 +10,7 @@ import urllib.error
 
 import llm_judge
 import llm_parse as parse
+import quiet
 
 PROMPT = """You find clip-worthy moments in the transcript of a live stream. The streamer plays a game and talks.
 You only get text, with a [h:mm:ss] time before each line. The speech-to-text makes mistakes.
@@ -84,6 +85,7 @@ def scan(model, segments, game="", url=llm_judge.URL, min_score=4.0):
     """All moments the AI finds in the transcript, rated at least min_score: [(second, rating, reason)]."""
     found, parts, failed = [], chunks(segments), 0
     for i, part in enumerate(parts, 1):
+        quiet.tick(lambda: llm_judge.unload(model, url))  # quiet mode: wait / pause
         print(f"@@AI is reading the transcript {i}/{len(parts)}", flush=True)
         try:
             raw = llm_judge._chat_raw(model, PROMPT, f"Game being played: {game or 'unknown'}\nExcerpt:\n{excerpt(part)}", url)

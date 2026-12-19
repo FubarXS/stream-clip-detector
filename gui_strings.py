@@ -190,6 +190,22 @@ CS.update({  # 0.6.0: Stats tab, games, automatic hashtags
     "Hashtags from your statistics:": "Hashtagy z tvých statistik:",
     "Hashtag settings (your own, proven, pool size) are in the Stats tab.": "Nastavení hashtagů (vlastní, osvědčené, velikost seznamu) je v záložce Statistiky.",
 })
+CS.update({
+    "A folder for each stream": "Složka pro každý stream",
+    "Every recording (or Twitch VOD) gets its own subfolder inside 'Save clips to'. The Clips tab then opens only that stream, so it stays fast, and a new analysis never overwrites the results of another stream. To change the main folder, clear the recording first.":
+        "Každý záznam (nebo Twitch VOD) dostane vlastní podsložku ve složce „Kam uložit klipy“. Záložka Klipy pak otevře jen tento stream, takže zůstane rychlá, a nová analýza nepřepíše výsledky jiného streamu. Hlavní složku změníš tak, že nejdřív vymažeš záznam.",
+    "Work speed": "Rychlost práce",
+    "The speech recognition and the AI work on your graphics card, and a graphics card cannot give priority to other programs. Quiet mode makes the analysis wait as long as it works and pause while the programs below are open, so you can edit video or play meanwhile. It takes about twice as long.":
+        "Rozpoznávání řeči a AI pracují na grafické kartě a ta neumí dát přednost jiným programům. Tichý režim nechá analýzu čekat stejně dlouho, jak pracuje, a pozastaví ji, dokud jsou otevřené programy níže. Mezitím můžeš střihat video nebo hrát. Trvá to zhruba dvakrát déle.",
+    "Mode": "Režim",
+    "Full speed uses the whole graphics card (fastest). Quiet works at about half speed.":
+        "Plná rychlost využije celou grafickou kartu (nejrychlejší). Tichý režim pracuje zhruba na půl síly.",
+    "Full speed": "Plná rychlost",
+    "Quiet (leave room for other programs)": "Tichý (nech místo ostatním programům)",
+    "Pause while these programs run": "Pozastavit, dokud běží tyto programy",
+    "Quiet mode only. Program names as in the Windows Task Manager (Details tab), separated by commas, e.g. Resolve.exe, Premiere Pro.exe. The analysis stops while one of them is open, frees the AI model from the graphics memory and goes on when you close it.":
+        "Jen v tichém režimu. Názvy programů jako ve Správci úloh Windows (karta Podrobnosti), oddělené čárkou, např. Resolve.exe, Premiere Pro.exe. Analýza se zastaví, dokud je některý otevřený, uvolní AI model z paměti grafiky a po zavření pokračuje.",
+})
 _CS = {" ".join(k.split()): v for k, v in CS.items()}
 
 

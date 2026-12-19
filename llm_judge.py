@@ -8,6 +8,7 @@ import urllib.parse
 import urllib.request
 
 import llm_parse as parse
+import quiet
 
 URL = "http://localhost:11434/api/chat"
 # Without num_ctx an old Ollama uses a 2048-token window and silently cuts off the START of the prompt (the
@@ -110,6 +111,7 @@ def _ask_once(model, transcript, hint, plain, url, timeout, game, pool, topic=""
 def _judge_loop(model, items, url=URL, game="", extra_tags="", pool=20):
     """Adds an 'ai' dict to every item. Returns False if Ollama/model is unusable (stops early)."""
     for i, it in enumerate(items, 1):
+        quiet.tick(lambda: unload(model, url))  # quiet mode: wait / pause (frees the AI model while paused)
         print(f"@@AI is judging clip {i}/{len(items)}", flush=True)
         try:
             it["ai"] = ask(model, it.get("lines") or it["text"], it["why"] + "; " + it.get("hint", ""), it["text"], url, game=game, pool=pool,
@@ -175,6 +177,7 @@ def adapt_all(model, items, game="", extra_tags="", url=URL, proven=""):
     try:
         for i, it in enumerate(todo, 1):
             a, raw = it["ai"], None
+            quiet.tick(lambda: unload(model, url))
             if not down:
                 print(f"@@AI is adapting texts for each platform {i}/{len(todo)}", flush=True)
                 msg = (f"Game: {game or 'unknown'}\nGeneral title: {a['title']}\nGeneral description: "

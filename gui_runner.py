@@ -98,6 +98,11 @@ class RunnerMixin:
         return {**cfg, "proven_tags": " ".join(mine + auto)}
 
     @staticmethod
+    def quiet_flags(cfg):
+        """Quiet mode: the engine works at about half speed and pauses while the chosen programs run (see quiet.py)."""
+        return ["--quiet", "--pause-apps", cfg["pause_apps"]] if cfg["work"] == "quiet" else []
+
+    @staticmethod
     def save_flags(cfg):
         """Switches for the info file, transcript files and the transcript cache."""
         return (["--no-info-files"] if not cfg["save_info"] else []) + \
@@ -111,14 +116,16 @@ class RunnerMixin:
                            "--lang", cfg["lang"], "--device", cfg["device"], "--llm", cfg["llm_model"],
                            "--game", cfg["game"], "--extra-tags", cfg["extra_tags"], "--proven-tags", cfg["proven_tags"],
                            "--tag-pool", cfg["tag_pool"],
-                           "--out", cfg["out"], *self.save_flags(cfg)])
+                           "--out", cfg["out"], *self.save_flags(cfg), *self.quiet_flags(cfg)])
                 return
             video = cfg["video"]
             if cfg["url"]:
                 dl = os.path.join(cfg["out"], "downloads")
                 os.makedirs(dl, exist_ok=True)
                 vid = re.search(r"videos/(\d+)", cfg["url"])
-                have = [os.path.join(dl, f) for f in os.listdir(dl) if vid and vid.group(1) in f and f.lower().endswith(VIDEO_EXT)]
+                old = [os.path.join(self.out_custom, "downloads")] if self.beside_on else []  # before 'a folder for each stream'
+                have = [os.path.join(d, f) for d in [dl] + old if os.path.isdir(d) for f in os.listdir(d)
+                        if vid and vid.group(1) in f and f.lower().endswith(VIDEO_EXT)]
                 if have:  # downloaded before (for example by the loudness measurement): do not download again
                     video = max(have, key=os.path.getmtime)
                     self.q.put(("log", f"VOD already downloaded - using {os.path.basename(video)}\n"))
@@ -167,7 +174,7 @@ class RunnerMixin:
             if not cfg["cut"]:
                 cmd.append("--no-cut")
             cmd += ["--format", cfg["clip_format"]]
-            cmd += self.save_flags(cfg)
+            cmd += self.save_flags(cfg) + self.quiet_flags(cfg)
             if self.exec(cmd) != 0 and not self.cancel:
                 self.q.put(("log", "\nThe analysis stopped with an error (see above).\n"))
         except Exception:

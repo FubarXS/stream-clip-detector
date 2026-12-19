@@ -8,6 +8,7 @@ import os
 import clip_detector as c
 import exports
 import llm_judge
+import quiet
 import transcript_cache
 
 
@@ -26,7 +27,9 @@ def main():
     ap.add_argument("--no-transcript-files", action="store_true", help="do not save the .srt subtitles / transcript text")
     ap.add_argument("--no-transcript-cache", action="store_true", help="always transcribe again")
     ap.add_argument("--no-info-files", action="store_true", help="no *_info.txt file per clip")
+    quiet.add_args(ap)
     args = ap.parse_args()
+    quiet.setup_from(args)
     folder = os.path.join(args.out, "finished")
     os.makedirs(folder, exist_ok=True)
     new = []

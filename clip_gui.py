@@ -22,7 +22,7 @@ except ImportError:
 import exports
 from brand import ACCENT
 from gui_insights import InsightsMixin
-from gui_config import CFG, DATA, DEFAULTS, DEVICES, FORMATS, LANGS, MODELS, NUM
+from gui_config import CFG, DATA, DEFAULTS, DEVICES, FORMATS, LANGS, MODELS, NUM, WORK
 from gui_layout import LayoutMixin
 from gui_widgets import Blocks, Tip
 from gui_strings import CS, tr as tr_text
@@ -53,20 +53,21 @@ class App(LayoutMixin, Blocks, RunnerMixin, SourceMixin, InsightsMixin, ctk.CTk)
         V = self.vars = {}
         # last folder of each file window; the recording and the finished clips are remembered separately
         self.dirs = {k: str(cfg.get(k + "_dir", "")) for k in ("video", "clips", "stats")}
-        for k in ("video", "url", "out", "secret", "llm_model", "game", "extra_tags", "audio_track", "clips_view", "proven_tags"):
+        for k in ("video", "url", "out", "secret", "llm_model", "game", "extra_tags", "audio_track", "clips_view", "proven_tags", "pause_apps"):
             V[k] = tk.StringVar(value=str(cfg[k]))
         for k in NUM:
             try:
                 V[k] = tk.DoubleVar(value=float(cfg[k]))
             except Exception:
                 V[k] = tk.DoubleVar(value=float(DEFAULTS[k]))
-        for k in ("whisper", "cut", "loud_on", "llm_on", "ai_scan", "save_transcript", "save_info", "reuse_transcript", "out_beside", "auto_tags"):
+        for k in ("whisper", "cut", "loud_on", "llm_on", "ai_scan", "save_transcript", "save_info", "reuse_transcript", "out_beside", "out_per_stream", "auto_tags"):
             V[k] = tk.BooleanVar(value=bool(cfg[k]))
         pick = lambda d, v, default: next((n for n, c in d.items() if c == v), default)
         self.model_name = tk.StringVar(value=pick(MODELS, cfg["model"], "Balanced"))
         self.lang_name = tk.StringVar(value=pick(LANGS, cfg["lang"], "English"))
         self.fmt_name = tk.StringVar(value=pick(FORMATS, cfg["clip_format"], "MP4"))
         self.dev_name = tk.StringVar(value=pick(DEVICES, cfg["device"], "Auto (GPU if available)"))
+        self.work_name = tk.StringVar(value=pick(WORK, cfg["work"], "Full speed"))
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         self.lang = cfg["ui_lang"]
         self.ui_lang_var = tk.StringVar(value="Čeština" if self.lang == "cs" else "English")
@@ -122,6 +123,7 @@ class App(LayoutMixin, Blocks, RunnerMixin, SourceMixin, InsightsMixin, ctk.CTk)
         i = lambda k: str(int(round(v[k].get())))
         return {
             "video": v["video"].get().strip(), "url": v["url"].get().strip(), "out": v["out"].get().strip(), "out_beside": v["out_beside"].get(),
+            "out_per_stream": v["out_per_stream"].get(), "work": WORK[self.work_name.get()], "pause_apps": v["pause_apps"].get().strip(),
             "top": i("top"), "before": i("before"), "after": i("after"), "gap": i("gap"),
             "threshold": f"{v['threshold'].get():.1f}", "loud_db": i("loud_db"), "loud_on": v["loud_on"].get(),
             "model": MODELS[self.model_name.get()], "lang": LANGS[self.lang_name.get()],
@@ -205,6 +207,7 @@ class App(LayoutMixin, Blocks, RunnerMixin, SourceMixin, InsightsMixin, ctk.CTk)
         self.model_name.set(first(MODELS, DEFAULTS["model"]))
         self.lang_name.set(first(LANGS, DEFAULTS["lang"]))
         self.dev_name.set(first(DEVICES, DEFAULTS["device"]))
+        self.work_name.set(first(WORK, DEFAULTS["work"]))
         self.fmt_name.set(first(FORMATS, DEFAULTS["clip_format"]))
         for u in self.updaters:
             u()

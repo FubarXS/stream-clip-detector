@@ -14,6 +14,8 @@ It does **not** depend on chat: it listens to loudness and to what you say. Ever
 - **Clips tab**: list or gallery view, play a clip right in the app (small player, no extra install), mark favorites, edit the texts
   and copy them, load the clips of any folder (they come back with their `_info.txt` texts). Czech and English interface.
 - Clip format: MP4, MOV (DaVinci Resolve with several audio tracks) or MKV.
+- **Quiet mode** (Work speed): the analysis works at about half speed and pauses while DaVinci Resolve (or other programs you list) is open, so you can edit or play meanwhile. A graphics card cannot give priority to other programs, so the analysis takes about twice as long.
+- **A folder for each stream** (on by default): every recording or Twitch VOD gets its own subfolder, so the Clips tab stays fast and results of different streams never mix.
 
 ## Install (Windows)
 1. Install [Python 3.10 or newer](https://www.python.org/downloads/) - tick **Add python.exe to PATH**.

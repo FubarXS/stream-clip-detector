@@ -7,7 +7,7 @@ from brand import (BG, PANEL_BORDER, BORDER, BORDER_H, TEXT, MUTED, DIM, ACCENT,
                    BTN2, OPTION, COMBO, ENTRY, BOX, SEG, TABS, SWITCH, SLIDER, BrandButton, image, window_icon)
 from gui_clips import ClipsPanel
 from gui_stats import StatsPanel
-from gui_config import MODELS, LANGS, DEVICES, FORMATS
+from gui_config import MODELS, LANGS, DEVICES, FORMATS, WORK
 import ollama_models
 from gui_widgets import FitButton, Tip
 
@@ -121,9 +121,14 @@ class LayoutMixin:
         self.vars["game"].trace_add("write", lambda *_: self.update_game_hint())
         self.entry(src, "Save clips to", "out", self.pick_out, "Folder where the clips and clips.txt are saved.")
         self.beside_sw = ctk.CTkSwitch(src, text="Save clips next to the recording", variable=self.vars["out_beside"], **SWITCH)
-        self.beside_sw.pack(anchor="w", padx=16, pady=(6, 14))
+        self.beside_sw.pack(anchor="w", padx=16, pady=(6, 0))
         Tip(self.beside_sw, "The clips go into a new folder named after the video (for example 'stream_clips'), right next to "
                             "it - one folder per recording, so several streams never mix. Not used with a Twitch link.")
+        stream_sw = ctk.CTkSwitch(src, text="A folder for each stream", variable=self.vars["out_per_stream"], **SWITCH)
+        stream_sw.pack(anchor="w", padx=16, pady=(8, 14))
+        Tip(stream_sw, "Every recording (or Twitch VOD) gets its own subfolder inside 'Save clips to'. The Clips tab then opens "
+                       "only that stream, so it stays fast, and a new analysis never overwrites the results of another stream. "
+                       "To change the main folder, clear the recording first.")
 
         sel = self.card(left, "Clip selection")
         self.slider(sel, "Max clips", "top", 3, 50, 1, "The N best moments are kept.")
@@ -183,6 +188,18 @@ class LayoutMixin:
         ctk.CTkSwitch(sig, text="Reuse the saved transcript of this video", variable=self.vars["reuse_transcript"],
                       **SWITCH).pack(anchor="w", padx=16, pady=(8, 0))
         ctk.CTkFrame(sig, height=10, fg_color="transparent").pack()
+
+        spd = self.card(left, "Work speed",
+                        "The speech recognition and the AI work on your graphics card, and a graphics card cannot give "
+                        "priority to other programs. Quiet mode makes the analysis wait as long as it works and pause "
+                        "while the programs below are open, so you can edit video or play meanwhile. It takes about twice as long.")
+        self.option(spd, "Mode", "Full speed uses the whole graphics card (fastest). Quiet works at about half speed.",
+                    self.work_name, WORK)
+        self.entry(spd, "Pause while these programs run", "pause_apps", None,
+                   "Quiet mode only. Program names as in the Windows Task Manager (Details tab), separated by commas, "
+                   "e.g. Resolve.exe, Premiere Pro.exe. The analysis stops while one of them is open, frees the AI model "
+                   "from the graphics memory and goes on when you close it.")
+        ctk.CTkFrame(spd, height=8, fg_color="transparent").pack()
 
         ai = self.card(left, "AI suggestions (optional)",
                        "Uses a free AI that runs on your PC (Ollama, ollama.com) to rate how funny each candidate is, "

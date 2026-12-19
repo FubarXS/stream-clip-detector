@@ -36,6 +36,7 @@ The window never does heavy work itself: it starts helper programs as separate p
 | `tools/analyze_hashtags.py` | Separate command-line script (not used by the window): reads CSV exports from YouTube Studio and reports which hashtags go with more views |
 | `analyze_finished.py` | Analysis of already finished clips |
 | `transcript_cache.py` | Saves/reuses the Whisper transcript per recording in `<out>/cache/` |
+| `quiet.py` | Quiet mode: duty cycle (waits as long as it works) and pause while chosen programs run (DaVinci Resolve...); `quiet.tick()` is called between two pieces of work |
 | `exports.py` | Thumbnails, `.srt`, `posts.txt`, `*_info.txt` per clip |
 | `ollama_models.py` | Lists installed Ollama models and GPU memory |
 | `make_icon.py`, `make_assets.py` | Generate `icons/` |
@@ -46,6 +47,9 @@ GUI -> subprocess `clip_detector.py` (or `analyze_finished.py`) -> prints progre
 The Clips tab reads the JSON files; favorites and typed edits are written back into them.
 
 ## Conventions
+
+- Quiet mode (`--quiet`, `--pause-apps`, see `quiet.py`): the heavy work runs on the GPU, which has no priority levels, so the only lever is waiting. `quiet.tick()` is called per transcribed segment (`clip_detector.transcribe`) and per AI request (`llm_judge`, `llm_scan`). The helper processes already have a lower CPU priority (`LOWPRI`); Ollama is a separate server and is not covered by it. Program detection uses `tasklist` (Windows only).
+- Output folder: with 'A folder for each stream' (default) `gui_source.stream_dir` points `out` at `<Save clips to>/<recording name>` or `<...>/vod_<id>`; the user's own folder is kept in `out_custom`. 'Next to the recording' wins over it. The Clips tab reads only the folder of the current `out`.
 - Helper processes are started with `gui_config.worker_cmd(module, ...)` (works from source and inside the packaged .exe).
 - Clips tab: the list can come from `results.json`, `finished.json` and from scanning the folder for `clip_*` / `marker_*` files
   (`exports.scan_folder`, texts from `*_info.txt`; favorites are stored in the info file as `Favorite: yes`).
