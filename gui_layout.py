@@ -9,6 +9,7 @@ from gui_clips import ClipsPanel
 from gui_stats import StatsPanel
 from gui_config import MODELS, LANGS, DEVICES, FORMATS, WORK
 import ollama_models
+import gui_models
 from gui_widgets import FitButton, Tip
 
 
@@ -73,7 +74,7 @@ class LayoutMixin:
             self.models_lbl.configure(text=T("Ollama is not running or not installed. Start it, then press Refresh."))
             return
         if not models:
-            self.models_lbl.configure(text=T("No models installed yet. In a terminal run: ollama pull <model name>"))
+            self.models_lbl.configure(text=T("No models installed yet. Press 'AI models...' to download one."))
             return
         self.model_combo.configure(values=[n for n, _ in models])
         txt = T("Installed:") + " " + ", ".join(f"{n} ({s:.1f} GB){'*' if vram and s > vram * 0.85 else ''}" for n, s in models)
@@ -203,8 +204,8 @@ class LayoutMixin:
 
         ai = self.card(left, "AI suggestions (optional)",
                        "Uses a free AI that runs on your PC (Ollama, ollama.com) to rate how funny each candidate is, "
-                       "explain why, and suggest a title, hashtags and meme/GIF ideas. Install Ollama, then run once in "
-                       "a terminal:  ollama pull <model name>.  Nothing is sent online.")
+                       "explain why, and suggest a title, hashtags and meme/GIF ideas. Install Ollama, then press 'AI models...' "
+                       "to download a model. Nothing is sent online.")
         ctk.CTkSwitch(ai, text="Rate clips, suggest hashtags and memes", variable=self.vars["llm_on"],
                       **SWITCH).pack(anchor="w", padx=16, pady=(8, 4))
         ctk.CTkSwitch(ai, text="Also let the AI read the whole transcript to find clips (slower)", variable=self.vars["ai_scan"],
@@ -214,7 +215,7 @@ class LayoutMixin:
                               "recording.", text_color=MUTED, font=ctk.CTkFont(size=11), justify="left", wraplength=380,
                      anchor="w").pack(anchor="w", padx=16, pady=(2, 6))
         self.lab(ai, "Ollama model name",
-                 "Any model you installed with 'ollama pull' (see 'ollama list'). All Ollama models are free to download; "
+                 "Pick a ready-made model with 'AI models...', or type any model of ollama.com/library. All Ollama models are free to download; "
                  "the limit is your GPU memory - bigger models understand humor better but are slower, and models larger "
                  "than your GPU memory are much slower.")
         mrow = ctk.CTkFrame(ai, fg_color="transparent")
@@ -222,6 +223,8 @@ class LayoutMixin:
         self.model_combo = ctk.CTkComboBox(mrow, variable=self.vars["llm_model"], height=32,
                                            values=[self.vars["llm_model"].get() or "gemma3:12b"], **COMBO)
         self.model_combo.pack(side="left", fill="x", expand=True)
+        FitButton(mrow, text="AI models...", width=110, height=32, command=lambda: gui_models.open_models(self),
+                  **BTN2).pack(side="left", padx=(8, 0))
         FitButton(mrow, text="Refresh", width=80, height=32, command=self.refresh_models, **BTN2).pack(side="left", padx=(8, 0))
         self.models_lbl = ctk.CTkLabel(ai, text="", text_color=MUTED, font=ctk.CTkFont(size=11), justify="left",
                                        wraplength=380, anchor="w")

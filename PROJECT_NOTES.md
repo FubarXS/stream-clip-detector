@@ -9,6 +9,9 @@ The window never does heavy work itself: it starts helper programs as separate p
 |---|---|
 | `clip_gui.py` | Main window: settings, language, clips list loading/saving |
 | `gui_layout.py` | Window layout (Stats / Analysis / Clips tab switch, Analysis tab, header, bar, footer) |
+| `llm_catalog.py` | The AI model presets of the 'AI models' window (tag, download size, quality/speed ratings = the author's estimates, note, `experimental`) + `recommend(vram)`. Data only: change it when better models come out |
+| `ollama_pull.py` | Downloads a model through Ollama's `/api/pull` (progress summed over all files, never goes backwards), starts `ollama serve`, free disk space, `has(tag, installed)` |
+| `gui_models.py` | The 'AI models' window and the two hooks of the runner: `ask_download` (main thread, asks once) and `prepare` (worker thread: Ollama running? model downloaded? progress to the status line) |
 | `gui_pager.py` | Page switch of the Clips tab: only one page of cards is built (10 in the list, 4 rows in the gallery). Measured: 400 cards at once = 75-105 s, nearly all of it widget building (reading the files = 0.02 s) |
 | `gui_gallery.py` | Gallery view of the Clips tab (compact cards, "Edit" opens the full card in a window) |
 | `gui_player.py` | In-app clip player: ffmpeg pictures + ffplay sound, no extra Python packages |
@@ -49,6 +52,7 @@ The Clips tab reads the JSON files; favorites and typed edits are written back i
 
 ## Conventions
 
+- AI models: the default stays `gemma3:12b`, the only model the prompts were tested with. Gemma 4 is in the catalog as `experimental` because its behaviour with the JSON prompts (and its optional thinking mode, which would make every request slower) is untested - `llm_judge` sends no `think` option. Test against a fake Ollama (`/api/version`, `/api/tags`, streamed NDJSON `/api/pull`); point `ollama_pull.BASE` and `ollama_models.installed(url)` at it.
 - Clips tab: `ClipsPanel.refresh` builds only `shown[first:first + size]`; `first` is reset to 0 by `load_clips` and the favorites switch, kept by mode changes and window resizes. Everything that must see ALL clips (copy all, saving, favorites) works on `ClipsPanel.items`/`it["edits"]`, never on the cards (`states`), which exist for one page only. Thumbnails are cached (`_imgs`). There is no clip index file: reading the folder was measured at 0.02 s for 400 clips (Linux); `load_clips` logs a line when it takes > 2 s on a user's PC, which decides whether an index is worth adding.
 - Quiet mode (`--quiet`, `--pause-apps`, see `quiet.py`): the heavy work runs on the GPU, which has no priority levels, so the only lever is waiting. `quiet.tick()` is called per transcribed segment (`clip_detector.transcribe`) and per AI request (`llm_judge`, `llm_scan`). The helper processes already have a lower CPU priority (`LOWPRI`); Ollama is a separate server and is not covered by it. Program detection uses `tasklist` (Windows only).
 - Output folder: with 'A folder for each stream' (default) `gui_source.stream_dir` points `out` at `<Save clips to>/<recording name>` or `<...>/vod_<id>`; the user's own folder is kept in `out_custom`. 'Next to the recording' wins over it. The Clips tab reads only the folder of the current `out`.

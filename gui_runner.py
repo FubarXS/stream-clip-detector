@@ -10,6 +10,7 @@ import traceback
 from tkinter import filedialog, messagebox
 
 from gui_dialogs import ask_text
+import gui_models
 import hashtag_stats as hs
 
 from gui_config import NOWIN, LOWPRI, DATA, HERE, worker_cmd
@@ -34,6 +35,7 @@ class RunnerMixin:
             return
         self.save_cfg(cfg)  # the settings as the user typed them; the automatic hashtags are only added for this run
         cfg = self.with_auto_tags(cfg, bool(finished))
+        self.pull_ok = not measure and gui_models.ask_download(self, cfg, bool(finished))  # a missing AI model: download it first?
         self.cancel, self.running, self.t0, self.status_text = False, True, time.time(), "Starting..."
         self.last_out = time.time()
         self.measuring, self.finished_run = measure, bool(finished)
@@ -111,6 +113,10 @@ class RunnerMixin:
 
     def worker(self, cfg, measure=False, finished=None):
         try:
+            if not measure:
+                gui_models.prepare(self, cfg, bool(finished), self.pull_ok)  # Ollama running? model there (or downloaded)?
+                if self.cancel:
+                    return
             if finished:
                 self.exec([*worker_cmd("analyze_finished"), *finished, "--model", cfg["model"],
                            "--lang", cfg["lang"], "--device", cfg["device"], "--llm", cfg["llm_model"],

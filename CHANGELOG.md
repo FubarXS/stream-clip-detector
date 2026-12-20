@@ -3,6 +3,13 @@
 All notable changes to Stream Clip Detector, newest first. Every release is one commit whose message is the text
 below; the same text is used as the GitHub release notes (see `PROJECT_NOTES.md`, "Changelog / commit messages").
 
+## 0.7.0 - 2026-12-20
+
+- New: the "AI suggestions" section of the Analysis tab has an "AI models..." button. It opens a window with ready-made AI models: Fast (Gemma 3 4B, 3.3 GB), Balanced (12B, 8.1 GB, the default), Accurate (27B, 17 GB) and the newer Gemma 4 12B (7.2 GB), which is marked "Experimental" because it has not been tested with this program yet. Every card shows quality and speed, the download size and the graphics memory the model needs, and the model that fits your graphics card is marked "Recommended". "Download and use" downloads the model through Ollama with a progress bar (speed and time left), so you no longer have to type "ollama pull" in a terminal. The quality and speed ratings are the author's estimates, not measurements, and the AI still judges only from the transcript, not from the picture or the sound.
+- New: when you start an analysis and the AI model you chose is missing, the program asks once whether to download it, and does it before the analysis starts (the progress is in the bar at the bottom). If Ollama is installed but not running, the program starts it. Without Ollama, or when you answer "No", the analysis runs without the AI, as before.
+- The program checks that there is enough free disk space before it downloads a model.
+- Version 0.7.0.
+
 ## 0.6.2 - 2026-12-20
 
 - Fix: the Clips tab was very slow with many clips in one folder: with a few hundred clips it took minutes to open. It now shows one page at a time (10 clips in the list, 4 rows in the gallery), with "Previous" and "Next" under the clips and the page number between them. All your clips are still loaded: "Copy all posts" copies every clip, the favorites come first, "Favorites only" still works, and the texts you edited stay when you change the page. With 400 clips the tab now opens in about a second.

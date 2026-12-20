@@ -207,6 +207,70 @@ CS.update({
         "Jen v tichém režimu. Názvy programů jako ve Správci úloh Windows (karta Podrobnosti), oddělené čárkou, např. Resolve.exe, Premiere Pro.exe. Analýza se zastaví, dokud je některý otevřený, uvolní AI model z paměti grafiky a po zavření pokračuje.",
 })
 CS.update({"Previous": "Předchozí", "Next": "Další", "Page": "Strana", "of": "z"})
+CS.update({
+    "The quality and speed ratings are the author's estimates, not measurements. Any other model of ollama.com/library can be typed in the main window.":
+        "Hodnocení kvality a rychlosti jsou odhady autora, ne měření. Jakýkoli jiný model z ollama.com/library můžeš napsat v hlavním okně.",
+    "AI models": "AI modely",
+    "AI models...": "AI modely...",
+    "The AI reads the transcript of a moment and rates how funny it is, then writes a title and hashtags. It runs on your PC (nothing is sent online). It judges from the words only - it does not see the picture or hear the sound. Pick one and it downloads itself.":
+        "AI přečte přepis momentu, ohodnotí, jak je vtipný, a napíše název a hashtagy. Běží na tvém PC (nic se neposílá online). Soudí jen podle slov, nevidí obraz ani neslyší zvuk. Vyber model a stáhne se sám.",
+    "Checking Ollama...": "Kontroluji Ollamu...",
+    "Get Ollama": "Stáhnout Ollamu",
+    "Start Ollama": "Spustit Ollamu",
+    "Starting Ollama...": "Spouštím Ollamu...",
+    "Starting...": "Spouštím...",
+    "Ollama is running": "Ollama běží",
+    "Ollama is not running": "Ollama neběží",
+    "Quality": "Kvalita",
+    "Speed": "Rychlost",
+    "New: Gemma 4": "Nové: Gemma 4",
+    "Recommended": "Doporučeno",
+    "Experimental": "Experimentální",
+    "Installed": "Nainstalováno",
+    "Not installed": "Nenainstalováno",
+    "Download": "Stažení",
+    "graphics memory": "paměť grafiky",
+    "Larger than your graphics memory ({v} GB): the analysis would be much slower.":
+        "Větší než paměť tvé grafiky ({v} GB): analýza by byla mnohem pomalejší.",
+    "✓ In use": "✓ Používá se",
+    "Use this model": "Použít tento model",
+    "Download and use": "Stáhnout a použít",
+    "left": "zbývá",
+    "Small and quick, fits almost any graphics card (about 4 GB of memory). Good for a first try or a weak PC; it misses subtle jokes and its titles are simpler.":
+        "Malý a rychlý, vejde se skoro na každou grafiku (zhruba 4 GB paměti). Hodí se na první zkoušku nebo slabší PC; přehlédne jemnější vtipy a názvy má jednodušší.",
+    "The default: a good understanding of context and of Czech for a reasonable time. Needs about 10 GB of graphics memory.":
+        "Výchozí: dobré chápání souvislostí i češtiny za rozumný čas. Potřebuje zhruba 10 GB paměti grafiky.",
+    "The best understanding of humor in this list, but slow, and it needs a graphics card with about 24 GB of memory (without it the analysis becomes many times slower).":
+        "Nejlepší chápání humoru v tomto seznamu, ale pomalý a potřebuje grafiku s asi 24 GB paměti (bez ní je analýza mnohokrát pomalejší).",
+    "A newer generation of the same family (2026). NOT tested with this program yet - try it on a short recording first. Needs Ollama 0.20 or newer.":
+        "Novější generace stejné rodiny (2026). S tímto programem zatím NEOTESTOVÁNO, zkus ho nejdřív na krátkém záznamu. Vyžaduje Ollamu 0.20 nebo novější.",
+    "Not enough disk space": "Nedostatek místa na disku",
+    "This model needs about {need} GB, but only {free} GB are free where Ollama keeps its models.":
+        "Tento model potřebuje asi {need} GB, ale tam, kde Ollama ukládá modely, je volných jen {free} GB.",
+    "Ollama is not installed or does not start. Press 'Get Ollama', install it, then try again.":
+        "Ollama není nainstalovaná nebo se nespustí. Stiskni „Stáhnout Ollamu“, nainstaluj ji a zkus to znovu.",
+    "The download failed:": "Stahování selhalo:",
+    "Update Ollama (ollama.com/download) and try again.": "Aktualizuj Ollamu (ollama.com/download) a zkus to znovu.",
+    "AI model missing": "Chybí AI model",
+    "The AI model '{m}' is not installed yet.": "AI model „{m}“ ještě není nainstalovaný.",
+    "Download it now ({s})? The analysis starts when the download is finished. Choose 'No' to analyze without the AI.":
+        "Stáhnout ho teď ({s})? Analýza začne po dokončení stahování. Vyber „Ne“, chceš-li analyzovat bez AI.",
+    "several GB": "několik GB",
+    "Ollama is not running and could not be started - the AI step will be skipped. Install it from ollama.com/download.":
+        "Ollama neběží a nepodařilo se ji spustit, krok s AI se přeskočí. Nainstaluj ji z ollama.com/download.",
+    "Not enough disk space for the AI model {m} ({n} GB needed, {f} GB free) - the AI step will be skipped.":
+        "Nedostatek místa na disku pro AI model {m} (potřeba {n} GB, volných {f} GB), krok s AI se přeskočí.",
+    "Downloading AI model": "Stahuji AI model",
+    "AI model {m} downloaded.": "AI model {m} je stažený.",
+    "The AI model could not be downloaded:": "AI model se nepodařilo stáhnout:",
+    "The AI step will be skipped.": "Krok s AI se přeskočí.",
+    "No models installed yet. Press 'AI models...' to download one.":
+        "Zatím není nainstalovaný žádný model. Stiskni „AI modely...“ a nějaký stáhni.",
+    "Uses a free AI that runs on your PC (Ollama, ollama.com) to rate how funny each candidate is, explain why, and suggest a title, hashtags and meme/GIF ideas. Install Ollama, then press 'AI models...' to download a model. Nothing is sent online.":
+        "Používá zdarma AI, která běží na tvém PC (Ollama, ollama.com), aby ohodnotila, jak je každý kandidát vtipný, vysvětlila proč a navrhla název, hashtagy a nápady na memy/GIFy. Nainstaluj Ollamu a pak tlačítkem „AI modely...“ stáhni model. Nic se neposílá online.",
+    "Pick a ready-made model with 'AI models...', or type any model of ollama.com/library. All Ollama models are free to download; the limit is your GPU memory - bigger models understand humor better but are slower, and models larger than your GPU memory are much slower.":
+        "Vyber hotový model tlačítkem „AI modely...“, nebo napiš libovolný model z ollama.com/library. Všechny modely Ollamy se stahují zdarma; limitem je paměť grafiky: větší modely lépe chápou humor, ale jsou pomalejší, a modely větší než paměť grafiky jsou mnohem pomalejší.",
+})
 _CS = {" ".join(k.split()): v for k, v in CS.items()}
 
 
