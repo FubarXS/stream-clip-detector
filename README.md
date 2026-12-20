@@ -53,6 +53,9 @@ Prefer not to run an exe at all? Use the Python install above - it has no warnin
 - Not affiliated with Twitch, TikTok, YouTube, Instagram, DaVinci Resolve or Ollama.
 - No analytics, no accounts. Nothing is uploaded anywhere by this program.
 
+## Changelog
+What changed in every version: [CHANGELOG.md](CHANGELOG.md).
+
 ## Support
 Free to use. If it saves you money compared with paid tools, you can support the author on [Ko-fi](https://ko-fi.com/fubarxs).
 Code contributions are just as welcome - see [CONTRIBUTING.md](CONTRIBUTING.md).

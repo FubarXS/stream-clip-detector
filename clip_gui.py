@@ -6,6 +6,7 @@ import os
 import sys
 import json
 import queue
+import time
 import traceback
 import webbrowser
 import tkinter as tk
@@ -263,6 +264,7 @@ class App(LayoutMixin, Blocks, RunnerMixin, SourceMixin, InsightsMixin, ctk.CTk)
         if self.clips_loaded:
             self.clips_panel.collect()
             old = {(it.get("_src"), it.get("file"), it.get("start")): it for it in self.clips_panel.items}
+        t0 = time.perf_counter()
         out, items = self.vars["out"].get(), []
         for name in ("results.json", "finished.json"):
             try:
@@ -285,8 +287,14 @@ class App(LayoutMixin, Blocks, RunnerMixin, SourceMixin, InsightsMixin, ctk.CTk)
         if switch and quiet and not items:  # a run that found nothing: stay where we are
             return
         self.clips_dir = out
+        t1 = time.perf_counter()
+        self.clips_panel.first = 0  # a newly loaded folder starts on its first page
         self.clips_panel.refresh(items)
         self.clips_loaded = True
+        t2 = time.perf_counter()
+        if t2 - t0 > 2:  # only when it was slow: where did the time go? (reading the files / building the cards)
+            self.log.insert("end", f"Clips tab: {len(items)} clips, {t2 - t0:.1f} s (reading files {t1 - t0:.1f} s, "
+                                   f"building the page {t2 - t1:.1f} s)\n")
         if switch:
             self.set_view("Clips")
 

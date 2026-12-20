@@ -206,6 +206,7 @@ CS.update({
     "Quiet mode only. Program names as in the Windows Task Manager (Details tab), separated by commas, e.g. Resolve.exe, Premiere Pro.exe. The analysis stops while one of them is open, frees the AI model from the graphics memory and goes on when you close it.":
         "Jen v tichém režimu. Názvy programů jako ve Správci úloh Windows (karta Podrobnosti), oddělené čárkou, např. Resolve.exe, Premiere Pro.exe. Analýza se zastaví, dokud je některý otevřený, uvolní AI model z paměti grafiky a po zavření pokračuje.",
 })
+CS.update({"Previous": "Předchozí", "Next": "Další", "Page": "Strana", "of": "z"})
 _CS = {" ".join(k.split()): v for k, v in CS.items()}
 
 

@@ -9,6 +9,7 @@ The window never does heavy work itself: it starts helper programs as separate p
 |---|---|
 | `clip_gui.py` | Main window: settings, language, clips list loading/saving |
 | `gui_layout.py` | Window layout (Stats / Analysis / Clips tab switch, Analysis tab, header, bar, footer) |
+| `gui_pager.py` | Page switch of the Clips tab: only one page of cards is built (10 in the list, 4 rows in the gallery). Measured: 400 cards at once = 75-105 s, nearly all of it widget building (reading the files = 0.02 s) |
 | `gui_gallery.py` | Gallery view of the Clips tab (compact cards, "Edit" opens the full card in a window) |
 | `gui_player.py` | In-app clip player: ffmpeg pictures + ffplay sound, no extra Python packages |
 | `app_main.py`, `stream_clip_detector.spec` | Entry point and PyInstaller recipe of the Windows app (`--worker <module>` = helper mode) |
@@ -48,6 +49,7 @@ The Clips tab reads the JSON files; favorites and typed edits are written back i
 
 ## Conventions
 
+- Clips tab: `ClipsPanel.refresh` builds only `shown[first:first + size]`; `first` is reset to 0 by `load_clips` and the favorites switch, kept by mode changes and window resizes. Everything that must see ALL clips (copy all, saving, favorites) works on `ClipsPanel.items`/`it["edits"]`, never on the cards (`states`), which exist for one page only. Thumbnails are cached (`_imgs`). There is no clip index file: reading the folder was measured at 0.02 s for 400 clips (Linux); `load_clips` logs a line when it takes > 2 s on a user's PC, which decides whether an index is worth adding.
 - Quiet mode (`--quiet`, `--pause-apps`, see `quiet.py`): the heavy work runs on the GPU, which has no priority levels, so the only lever is waiting. `quiet.tick()` is called per transcribed segment (`clip_detector.transcribe`) and per AI request (`llm_judge`, `llm_scan`). The helper processes already have a lower CPU priority (`LOWPRI`); Ollama is a separate server and is not covered by it. Program detection uses `tasklist` (Windows only).
 - Output folder: with 'A folder for each stream' (default) `gui_source.stream_dir` points `out` at `<Save clips to>/<recording name>` or `<...>/vod_<id>`; the user's own folder is kept in `out_custom`. 'Next to the recording' wins over it. The Clips tab reads only the folder of the current `out`.
 - Helper processes are started with `gui_config.worker_cmd(module, ...)` (works from source and inside the packaged .exe).
@@ -95,7 +97,7 @@ The Clips tab reads the JSON files; favorites and typed edits are written back i
 
 ## Changelog / commit messages
 
-Every release is ONE commit whose message is the changelog; the same text is used as the GitHub release notes. Format:
+Every release is ONE commit whose message is the changelog; the same text is used as the GitHub release notes. `CHANGELOG.md` collects the same texts, newest first: add the new release at the TOP in the same commit (a `- ` item per `* ` item, heading `## <version> - <date>`). Format of the commit message:
 
 - First line: `v<version>` (for example `v0.5.4`). Then a list.
 - Each item starts with `* ` and a label: `New:`, `Fix:`. A small change without a label is allowed (for example a changed

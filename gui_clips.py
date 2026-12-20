@@ -10,6 +10,7 @@ from brand import TEXT, MUTED, ACCENT, ORANGE, BG, PANEL, BORDER, BORDER_H, CARD
 from gui_widgets import Tip, FitButton
 from gui_icons import icon_button, ViewToggle
 import gui_gallery
+from gui_pager import Pager, page_size
 from gui_player import open_player
 import exports
 from platforms import PLATFORMS
@@ -87,6 +88,7 @@ class ClipsPanel(ctk.CTkFrame):
         self.T = lambda s: app.tr(s)
         self.mode = app.vars["clips_view"]  # "list" or "gallery"
         self.detail, self._cols, self._job = None, 0, None
+        self.first, self._size, self._imgs = 0, 1, {}  # index of the first clip on the page; cards per page; thumbnails already made
         h = ctk.CTkFrame(self, fg_color="transparent")
         h.pack(fill="x", pady=(2, 6))
         self.title_lbl = ctk.CTkLabel(h, text="", text_color=TEXT, font=ctk.CTkFont(size=20, weight="bold"))
@@ -99,7 +101,7 @@ class ClipsPanel(ctk.CTkFrame):
         h2.pack(fill="x", pady=(0, 6))
         self.view_btn = ViewToggle(h2, self.set_mode)  # two icons: list / gallery
         self.view_btn.pack(side="left")
-        ctk.CTkSwitch(h2, text="Favorites only", variable=self.fav_only, command=lambda: self.refresh(self.items),
+        ctk.CTkSwitch(h2, text="Favorites only", variable=self.fav_only, command=self.show_first,
                       **SWITCH).pack(side="left", padx=(16, 0))
         FitButton(h2, text="Reload", width=90, height=30, command=app.load_clips, **BTN2).pack(side="right")
         FitButton(h2, text="Open folder", width=110, height=30, command=app.open_out, **BTN2).pack(side="right", padx=(0, 8))
@@ -107,6 +109,8 @@ class ClipsPanel(ctk.CTkFrame):
         self.bind("<Configure>", self.on_resize)
         ctk.CTkLabel(self, text="Hashtags are ordered broad → niche (an AI estimate). You can edit any text, then copy. All texts are also saved in posts.txt.",
                      text_color=MUTED, anchor="w", font=ctk.CTkFont(size=11), wraplength=980, justify="left").pack(fill="x", pady=(0, 8))
+        self.pager = Pager(self, self.step)  # empty unless the clips do not fit on one page
+        self.pager.pack(side="bottom", fill="x")  # before the body, so the body takes only the rest of the space
         self.body = ctk.CTkScrollableFrame(self, fg_color="transparent", scrollbar_button_color=BORDER,
                                            scrollbar_button_hover_color=BORDER_H)
         self.body.pack(fill="both", expand=True)
@@ -145,13 +149,21 @@ class ClipsPanel(ctk.CTkFrame):
         self.items, self.states = items, []
         for w in self.body.winfo_children():
             w.destroy()
+        size = self._size = page_size(self.mode.get(), gui_gallery.cols_for(self))
+        self.first = max(0, min(self.first, len(shown) - 1)) // size * size  # a smaller list or another page size
+        page = shown[self.first:self.first + size]  # only these cards are built
         if self.mode.get() == "gallery":
             for c in range(12):  # forget the column setup of an earlier layout
                 self.body.grid_columnconfigure(c, weight=0, uniform="")
-            gui_gallery.build(self, shown)
+            gui_gallery.build(self, page)
         else:
-            for i, it in enumerate(shown, 1):
+            for i, it in enumerate(page, self.first + 1):
                 self.card(self.body, i, it)
+        self.pager.show(self.first, size, len(shown), self.T)
+        try:
+            self.body._parent_canvas.yview_moveto(0)  # a new page starts at the top
+        except Exception:
+            pass
         if not shown:
             msg = ("No favorites yet. Click ☆ Favorite on a clip." if items else
                    "No clips yet. Click '+ Add finished clip' to analyze a clip you already have "
@@ -268,8 +280,21 @@ class ClipsPanel(ctk.CTkFrame):
         xb.place(x=6, y=4)  # top-left corner: take the clip off the list
         Tip(xb, "Remove from the list (the files stay on disk)")
 
+    def show_first(self):
+        self.first = 0
+        self.refresh(self.items)
+
+    def step(self, delta):
+        self.first = max(0, self.first + delta * self._size)
+        self.refresh(self.items)
+
     def thumb(self, parent, path, width=300):
-        img = thumb_image(path, width)
+        key = (path, width)
+        if key not in self._imgs:  # the same picture comes back when a page is rebuilt or revisited
+            if len(self._imgs) > 80:
+                self._imgs.clear()
+            self._imgs[key] = thumb_image(path, width)
+        img = self._imgs[key]
         if img:
             return ctk.CTkLabel(parent, text="", image=img, cursor="hand2")
         try:  # without Pillow, Tk can still show a PNG (just without the play symbol on top)
@@ -331,11 +356,9 @@ class ClipsPanel(ctk.CTkFrame):
         self.after(1200, lambda: btn.winfo_exists() and btn.configure(text=old))
 
     def copy_all(self):
-        if self.mode.get() == "gallery":  # no editable cards in this view: use the saved texts
-            shown = [it for it in self.items if it.get("favorite") or not self.fav_only.get()]
-            self.copy("\n\n\n".join(gui_gallery.post_text(it)[0] for it in shown), self.all_btn)
-        else:
-            self.copy("\n\n\n".join(s.post("General") for s in self.states), self.all_btn)
+        self.collect()  # texts typed into the cards of this page go into their clips first
+        shown = sorted((it for it in self.items if it.get("favorite") or not self.fav_only.get()), key=lambda it: not it.get("favorite"))
+        self.copy("\n\n\n".join(gui_gallery.post_text(it)[0] for it in shown), self.all_btn)  # all pages, not only this one
 
     def play(self, it):
         open_player(self, it, self.T)
