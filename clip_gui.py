@@ -25,13 +25,14 @@ from brand import ACCENT
 from gui_insights import InsightsMixin
 from gui_config import CFG, DATA, DEFAULTS, DEVICES, FORMATS, LANGS, MODELS, NUM, WORK
 from gui_layout import LayoutMixin
+from gui_settings import SettingsMixin, PAGES
 from gui_widgets import Blocks, Tip
 from gui_strings import CS, tr as tr_text
 from gui_runner import RunnerMixin
 from gui_source import SourceMixin
 
 
-class App(LayoutMixin, Blocks, RunnerMixin, SourceMixin, InsightsMixin, ctk.CTk):
+class App(LayoutMixin, SettingsMixin, Blocks, RunnerMixin, SourceMixin, InsightsMixin, ctk.CTk):
     def __init__(self):
         super().__init__()
         ctk.set_appearance_mode("dark")
@@ -184,6 +185,12 @@ class App(LayoutMixin, Blocks, RunnerMixin, SourceMixin, InsightsMixin, ctk.CTk)
             self.status.configure(text=self.tr("Ready"))
         self.view_seg.configure(values=[self.tr(v) for v in self.VIEWS])
         self.view_seg.set(self.tr(self.view_name))
+        self.section_seg.configure(values=[self.tr(s) for s in self.SECTIONS])  # the parts of the Analysis tab
+        self.section_seg.set(self.tr(self.section_name))
+        if getattr(self, "page_seg", None) is not None and self.settings_win.winfo_exists():  # the pages of the Settings window
+            self.page_seg.configure(values=[self.tr(p) for p in PAGES])
+            self.page_seg.set(self.tr(self.page_name))
+            self.settings_win.title(self.tr("Settings"))
         self.clips_panel.relabel()
         if self.view_name == "Clips":
             self.clips_panel.refresh(self.clips_panel.items)

@@ -271,6 +271,19 @@ CS.update({
     "Pick a ready-made model with 'AI models...', or type any model of ollama.com/library. All Ollama models are free to download; the limit is your GPU memory - bigger models understand humor better but are slower, and models larger than your GPU memory are much slower.":
         "Vyber hotový model tlačítkem „AI modely...“, nebo napiš libovolný model z ollama.com/library. Všechny modely Ollamy se stahují zdarma; limitem je paměť grafiky: větší modely lépe chápou humor, ale jsou pomalejší, a modely větší než paměť grafiky jsou mnohem pomalejší.",
 })
+CS.update({
+    "Settings": "Nastavení", "⚙  Settings": "⚙  Nastavení",
+    "Source": "Zdroj", "Selection": "Výběr", "Detection": "Detekce",
+    "Files & clips": "Soubory a klipy", "Performance": "Výkon",
+    "Language": "Jazyk", "Interface language": "Jazyk programu",
+    "The language of this program. The recognized speech language is set in the Analysis tab.":
+        "Jazyk tohoto programu. Jazyk rozpoznávané řeči se nastavuje v záložce Analýza.",
+    "Puts every setting back to its default. Your keyword lists, file paths, secret word and AI model name stay as they are.":
+        "Vrátí všechna nastavení na výchozí hodnoty. Seznamy slov, cesty k souborům, tajné slovo a název AI modelu zůstanou.",
+    "Clip files": "Soubory klipů", "Where the clips go": "Kam se klipy ukládají", "Speech recognition": "Rozpoznávání řeči",
+    "Folders per stream and 'next to the recording': Settings (⚙) > Files & clips.":
+        "Složky pro každý stream a ukládání vedle záznamu: Nastavení (⚙) > Soubory a klipy.",
+})
 _CS = {" ".join(k.split()): v for k, v in CS.items()}
 
 

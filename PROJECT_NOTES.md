@@ -1,5 +1,19 @@
 # Project notes (for contributors and for AI assistants starting a new chat)
 
+## RELEASE CHECKLIST - an AI assistant does ALL of this, every time, before handing over files
+(The assistant has no memory between chats; this list is the memory. Two releases once shipped with the old version
+number because the numbers and the tag were not checked - the program kept saying 0.6.0.)
+1. Bump `VERSION` in `brand.py` (bottom right of the window and Settings > General). New feature = minor (0.8.0), fix = patch.
+2. New top section `## x.y.z - date` in `CHANGELOG.md`, ending with the item `Version x.y.z.` A version that never really
+   shipped (tag on the wrong commit) is merged into the next one.
+3. Write `RELEASE_vx.y.z.txt` (the same text, wrapped at 78 characters, in the commit-message format below).
+4. A new `.py` module: add it to the file map below and to `hidden` in `stream_clip_detector.spec`.
+5. Run `python tools/check_release.py` - it must say OK. Run the headless tests too (see "Testing").
+6. Look at GitHub BEFORE packaging (`git ls-remote`, a fresh clone): what the user uploaded may differ from what was handed over.
+   Give a zip of ALL files that differ from the GitHub state, not only from the last hand-over.
+7. Tell the user the order: upload and commit the files, `git push`, THEN create the tag `vx.y.z` on that commit. A tag made
+   before the push points at the old commit and builds the old program (the build now stops with an error in that case).
+
 ## What it is
 Desktop app (Python 3, CustomTkinter) that finds clip-worthy moments in stream recordings and writes posts for them.
 The window never does heavy work itself: it starts helper programs as separate processes and reads their output.
@@ -8,7 +22,9 @@ The window never does heavy work itself: it starts helper programs as separate p
 | File | Role |
 |---|---|
 | `clip_gui.py` | Main window: settings, language, clips list loading/saving |
-| `gui_layout.py` | Window layout (Stats / Analysis / Clips tab switch, Analysis tab, header, bar, footer) |
+| `gui_layout.py` | Window layout (Stats / Analysis / Clips tab switch, the Analysis tab with its four parts Source / Selection / Detection / AI of which ONE is shown at a time, header with the gear button, bar, footer) |
+| `gui_settings.py` | The Settings window (gear button): General (language, reset), Files & clips, Performance. Built on the first click and then only hidden, so its widgets stay bound to the shared variables |
+| `tools/check_release.py` | Release check: VERSION = top of CHANGELOG.md = the tag; the build runs it on every tag |
 | `llm_catalog.py` | The AI model presets of the 'AI models' window (tag, download size, quality/speed ratings = the author's estimates, note, `experimental`) + `recommend(vram)`. Data only: change it when better models come out |
 | `ollama_pull.py` | Downloads a model through Ollama's `/api/pull` (progress summed over all files, never goes backwards), starts `ollama serve`, free disk space, `has(tag, installed)` |
 | `gui_models.py` | The 'AI models' window and the two hooks of the runner: `ask_download` (main thread, asks once) and `prepare` (worker thread: Ollama running? model downloaded? progress to the status line) |
@@ -125,6 +141,12 @@ not loud and had no trigger words; they are rated like all other candidates.
 It is off by default and changes nothing when off.
 * Version 0.5.3.
 ```
+
+## Known quirk
+In headless tests (xvfb) a Tk callback of a clip thumbnail sometimes fails with `lambda() missing 1 required positional argument: 'e'`
+(seen with customtkinter 5.2.2 and 6.0.0, not reproducible on demand, only after cards were rebuilt many times). Nothing happens
+(the exception is swallowed, no clip is played); presumably a Tcl command name was reused after a widget was destroyed. Do not "fix" it
+with `lambda e=None:` - a stale call would then really play a clip. Report it if it ever shows up on a real PC.
 
 ## Testing without a screen
 Use `xvfb-run` on Linux for the window; a small fake Ollama HTTP server for the AI step; replace `clip_detector.transcribe`

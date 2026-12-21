@@ -4,13 +4,13 @@ import webbrowser
 import customtkinter as ctk
 
 from brand import (BG, PANEL_BORDER, BORDER, BORDER_H, TEXT, MUTED, DIM, ACCENT, RADIUS_LG, KOFI_URL, VERSION,
-                   BTN2, OPTION, COMBO, ENTRY, BOX, SEG, TABS, SWITCH, SLIDER, BrandButton, image, window_icon)
+                   BTN2, COMBO, ENTRY, BOX, SEG, TABS, SWITCH, BrandButton, image, window_icon)
 from gui_clips import ClipsPanel
 from gui_stats import StatsPanel
-from gui_config import MODELS, LANGS, DEVICES, FORMATS, WORK
+from gui_config import MODELS, LANGS
 import ollama_models
 import gui_models
-from gui_widgets import FitButton, Tip
+from gui_widgets import FitButton
 
 
 class LayoutMixin:
@@ -22,10 +22,15 @@ class LayoutMixin:
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(1, weight=1)
         self.build_header()
-        self.left = left = ctk.CTkScrollableFrame(self, width=430, fg_color="transparent", scrollbar_button_color=BORDER,
-                                      scrollbar_button_hover_color=BORDER_H)
-        left.grid(row=1, column=0, sticky="ns", padx=(14, 6))
-        self.build_left(left)
+        self.left = ctk.CTkFrame(self, fg_color="transparent")  # section buttons + the scrolling part
+        self.left.grid(row=1, column=0, sticky="ns", padx=(14, 6))
+        self.section_seg = ctk.CTkSegmentedButton(self.left, values=[self.tr(s) for s in self.SECTIONS], command=self.show_section,
+                                                  height=34, font=ctk.CTkFont(size=13, weight="bold"), **SEG)
+        self.section_seg.pack(fill="x", pady=(0, 8))
+        self.scroll = ctk.CTkScrollableFrame(self.left, width=430, fg_color="transparent", scrollbar_button_color=BORDER,
+                                             scrollbar_button_hover_color=BORDER_H)
+        self.scroll.pack(fill="both", expand=True)
+        self.build_left(self.scroll)
         self.right = right = ctk.CTkFrame(self, fg_color="transparent")
         right.grid(row=1, column=1, sticky="nsew", padx=(6, 14))
         self.build_right(right, cfg)
@@ -36,6 +41,23 @@ class LayoutMixin:
         self.build_footer()
 
     VIEWS = ("Stats", "Analysis", "Clips")  # the tab bar, left to right (English keys)
+    # The Analysis tab shows ONE of these at a time. Hidden widgets cost nothing when scrolling; all of them together
+    # (about 370 windows in one scrolled area) made scrolling lag and leave stripes on the screen.
+    SECTIONS = ("Source", "Selection", "Detection", "AI")
+
+    def show_section(self, choice):
+        name = choice if choice in self.SECTIONS else self.SECTIONS[list(self.section_seg.cget("values")).index(choice)]
+        for cards in self.sections.values():
+            for c in cards:
+                c.pack_forget()
+        for c in self.sections[name]:
+            c.pack(fill="x", pady=(0, 12))
+        self.section_name = name
+        self.section_seg.set(self.tr(name))
+        try:
+            self.scroll._parent_canvas.yview_moveto(0)  # every part starts at its top
+        except Exception:
+            pass
 
     def set_view(self, name):
         """Switch between the Stats, Analysis and Clips tabs (inside this one window)."""
@@ -99,10 +121,8 @@ class LayoutMixin:
                                                height=46, font=ctk.CTkFont(size=15, weight="bold"), **SEG)
         self.view_seg.set(self.tr("Analysis"))
         self.view_seg.pack(fill="x", pady=(12, 0))  # full-width tab bar
-        ctk.CTkOptionMenu(head, values=["English", "Čeština"], variable=self.ui_lang_var, width=110,
-                          command=self.set_lang, **OPTION).place(relx=1.0, rely=0.0, anchor="ne")
-        FitButton(head, text="↺ Reset all", width=100, height=28, command=self.reset_all,
-                      **BTN2).place(relx=1.0, x=-122, rely=0.0, anchor="ne")
+        FitButton(head, text="⚙  Settings", width=120, height=32, command=self.open_settings,
+                  **BTN2).place(relx=1.0, rely=0.0, anchor="ne")
 
     def build_left(self, left):
         src = self.card(left, "Source & output")
@@ -121,15 +141,8 @@ class LayoutMixin:
         self.game_hint.pack(anchor="w", padx=16, pady=(0, 2))
         self.vars["game"].trace_add("write", lambda *_: self.update_game_hint())
         self.entry(src, "Save clips to", "out", self.pick_out, "Folder where the clips and clips.txt are saved.")
-        self.beside_sw = ctk.CTkSwitch(src, text="Save clips next to the recording", variable=self.vars["out_beside"], **SWITCH)
-        self.beside_sw.pack(anchor="w", padx=16, pady=(6, 0))
-        Tip(self.beside_sw, "The clips go into a new folder named after the video (for example 'stream_clips'), right next to "
-                            "it - one folder per recording, so several streams never mix. Not used with a Twitch link.")
-        stream_sw = ctk.CTkSwitch(src, text="A folder for each stream", variable=self.vars["out_per_stream"], **SWITCH)
-        stream_sw.pack(anchor="w", padx=16, pady=(8, 14))
-        Tip(stream_sw, "Every recording (or Twitch VOD) gets its own subfolder inside 'Save clips to'. The Clips tab then opens "
-                       "only that stream, so it stays fast, and a new analysis never overwrites the results of another stream. "
-                       "To change the main folder, clear the recording first.")
+        ctk.CTkLabel(src, text="Folders per stream and 'next to the recording': Settings (⚙) > Files & clips.", text_color=MUTED,
+                     font=ctk.CTkFont(size=11), justify="left", wraplength=380, anchor="w").pack(anchor="w", padx=16, pady=(2, 14))
 
         sel = self.card(left, "Clip selection")
         self.slider(sel, "Max clips", "top", 3, 50, 1, "The N best moments are kept.")
@@ -138,16 +151,7 @@ class LayoutMixin:
         self.slider(sel, "Seconds before peak", "before", 5, 60, 1, "How much lead-up is included in each clip.", " s")
         self.slider(sel, "Seconds after peak", "after", 5, 60, 1, "How much is included after the moment.", " s")
         self.slider(sel, "Min. gap between clips", "gap", 20, 300, 5, "Prevents several clips of the same moment.", " s")
-        self.option(sel, "Clip file format",
-                    "MP4 plays everywhere. If DaVinci Resolve does not show all audio tracks of an MP4 clip (OBS multitrack), "
-                    "choose MOV. MKV is the format OBS records in (not supported by the free DaVinci Resolve). All audio tracks "
-                    "of the recording are kept in every format.", self.fmt_name, FORMATS)
-        ctk.CTkSwitch(sel, text="Cut video clips (off = timestamps only)", variable=self.vars["cut"],
-                      **SWITCH).pack(anchor="w", padx=16, pady=(10, 0))
-        ctk.CTkSwitch(sel, text="Save an info file next to each clip", variable=self.vars["save_info"],
-                      **SWITCH).pack(anchor="w", padx=16, pady=(8, 0))
-        ctk.CTkSwitch(sel, text="Save transcript files (.txt, .srt)", variable=self.vars["save_transcript"],
-                      **SWITCH).pack(anchor="w", padx=16, pady=(8, 14))
+        ctk.CTkFrame(sel, height=10, fg_color="transparent").pack()
 
         sig = self.card(left, "Detection signals")
         self.option(sig, "Audio track for analysis",
@@ -184,23 +188,7 @@ class LayoutMixin:
         ctk.CTkSegmentedButton(sig, values=list(MODELS), variable=self.model_name, **SEG).pack(fill="x", padx=16, pady=(2, 4))
         self.option(sig, "Speech language", "The language you mostly speak. 'Mixed' tries to detect the language "
                     "of every sentence - experimental, switch back if the text looks odd.", self.lang_name, LANGS)
-        self.option(sig, "Processor", "GPU (NVIDIA) is much faster. If the GPU fails or you have none, choose CPU "
-                    "- slower but works everywhere.", self.dev_name, DEVICES)
-        ctk.CTkSwitch(sig, text="Reuse the saved transcript of this video", variable=self.vars["reuse_transcript"],
-                      **SWITCH).pack(anchor="w", padx=16, pady=(8, 0))
         ctk.CTkFrame(sig, height=10, fg_color="transparent").pack()
-
-        spd = self.card(left, "Work speed",
-                        "The speech recognition and the AI work on your graphics card, and a graphics card cannot give "
-                        "priority to other programs. Quiet mode makes the analysis wait as long as it works and pause "
-                        "while the programs below are open, so you can edit video or play meanwhile. It takes about twice as long.")
-        self.option(spd, "Mode", "Full speed uses the whole graphics card (fastest). Quiet works at about half speed.",
-                    self.work_name, WORK)
-        self.entry(spd, "Pause while these programs run", "pause_apps", None,
-                   "Quiet mode only. Program names as in the Windows Task Manager (Details tab), separated by commas, "
-                   "e.g. Resolve.exe, Premiere Pro.exe. The analysis stops while one of them is open, frees the AI model "
-                   "from the graphics memory and goes on when you close it.")
-        ctk.CTkFrame(spd, height=8, fg_color="transparent").pack()
 
         ai = self.card(left, "AI suggestions (optional)",
                        "Uses a free AI that runs on your PC (Ollama, ollama.com) to rate how funny each candidate is, "
@@ -236,6 +224,8 @@ class LayoutMixin:
         ctk.CTkLabel(ai, text="Hashtag settings (your own, proven, pool size) are in the Stats tab.", text_color=MUTED,
                      font=ctk.CTkFont(size=11), justify="left", wraplength=380, anchor="w").pack(anchor="w", padx=16, pady=(6, 0))
         ctk.CTkFrame(ai, height=8, fg_color="transparent").pack()
+        self.sections = {"Source": [src], "Selection": [sel], "Detection": [sig], "AI": [ai]}  # one is shown at a time
+        self.show_section("Source")
 
     def build_right(self, right, cfg):
         sec = self.card(right, "Secret word", "Say this phrase right after something great happens. A clip is "

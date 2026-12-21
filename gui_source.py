@@ -70,4 +70,6 @@ class SourceMixin:
             V["out"].set(self.out_custom)
         self.beside_on = active
         self.lock_field("out", active)
-        self.beside_sw.configure(state="disabled" if url and not video else "normal")
+        sw = getattr(self, "beside_sw", None)  # lives in the Settings window, which is built on its first opening
+        if sw is not None:
+            sw.configure(state="disabled" if url and not video else "normal")
