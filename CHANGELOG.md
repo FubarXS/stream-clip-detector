@@ -3,6 +3,16 @@
 All notable changes to Stream Clip Detector, newest first. Every release is one commit whose message is the text
 below; the same text is used as the GitHub release notes (see `PROJECT_NOTES.md`, "Changelog / commit messages").
 
+## 0.9.0 - 2026-12-23
+
+- New: you can delete AI models you no longer use. Every installed model in the "AI models" window has a trash button (it asks first and says how much disk space it frees), and the new list "Other installed models" shows the models you installed yourself, so those can be removed too.
+- Changed: the Settings are no longer a separate window. The gear button in the top right corner (now a real gear icon) opens them inside the program, and pressing it again takes you back to where you were.
+- New: next to "Pause while these programs run" there is a button "Choose from running programs..." with a list of the programs that are open now (for example DaVinci Resolve), so you do not need to know their names in the Task Manager. "Show all processes" also lists programs that have no window.
+- Changed: the "AI models" window has no scrolling area any more. The cards are smaller and the quality and speed bars are drawn lighter. That window was the one where scrolling left stripes on the screen.
+- Faster: the state of Ollama and the list of AI models appear sooner. Ollama is asked at once, the graphics card is read separately and no longer holds the list back, the last known state is shown immediately when the program starts, and the log names a step that took more than 2 seconds. The program also talks to Ollama as 127.0.0.1 instead of "localhost", which can cost seconds on Windows.
+- Fix: with the program in Czech, the Settings opened in English. Also translated now: "No source", "Stopping...", the elapsed-time line, the download messages in the log, the first lines of the log and of the results, the keyword counter and the "Saved" confirmation.
+- Version 0.9.0.
+
 ## 0.8.0 - 2026-12-21
 
 - New: the "AI suggestions" section of the Analysis tab has an "AI models..." button. It opens a window with ready-made AI models: Fast (Gemma 3 4B, 3.3 GB), Balanced (12B, 8.1 GB, the default), Accurate (27B, 17 GB) and the newer Gemma 4 12B (7.2 GB), which is marked "Experimental" because it has not been tested with this program yet. Every card shows quality and speed, the download size and the graphics memory the model needs, and the model that fits your graphics card is marked "Recommended". "Download and use" downloads the model through Ollama with a progress bar (speed and time left), so you no longer have to type "ollama pull" in a terminal. The quality and speed ratings are the author's estimates, not measurements, and the AI still judges only from the transcript, not from the picture or the sound.

@@ -10,7 +10,7 @@ import urllib.request
 import llm_parse as parse
 import quiet
 
-URL = "http://localhost:11434/api/chat"
+URL = "http://127.0.0.1:11434/api/chat"
 # Without num_ctx an old Ollama uses a 2048-token window and silently cuts off the START of the prompt (the
 # instructions), without num_predict a model that loops on hashtags writes until the window is full and the JSON is cut.
 OPTIONS = {"temperature": 0.3, "num_ctx": 4096, "num_predict": 1500}

@@ -23,11 +23,13 @@ The window never does heavy work itself: it starts helper programs as separate p
 |---|---|
 | `clip_gui.py` | Main window: settings, language, clips list loading/saving |
 | `gui_layout.py` | Window layout (Stats / Analysis / Clips tab switch, the Analysis tab with its four parts Source / Selection / Detection / AI of which ONE is shown at a time, header with the gear button, bar, footer) |
-| `gui_settings.py` | The Settings window (gear button): General (language, reset), Files & clips, Performance. Built on the first click and then only hidden, so its widgets stay bound to the shared variables |
+| `gui_settings.py` | The Settings: a VIEW of the main window (the gear button in the header switches to it and back; `set_view("Settings")`), pages General / Files & clips / Performance, and the program picker (inline list). Built on the first visit, then `apply_language` runs on it (a late-built widget has no translation) |
 | `tools/check_release.py` | Release check: VERSION = top of CHANGELOG.md = the tag; the build runs it on every tag |
 | `llm_catalog.py` | The AI model presets of the 'AI models' window (tag, download size, quality/speed ratings = the author's estimates, note, `experimental`) + `recommend(vram)`. Data only: change it when better models come out |
 | `ollama_pull.py` | Downloads a model through Ollama's `/api/pull` (progress summed over all files, never goes backwards), starts `ollama serve`, free disk space, `has(tag, installed)` |
-| `gui_models.py` | The 'AI models' window and the two hooks of the runner: `ask_download` (main thread, asks once) and `prepare` (worker thread: Ollama running? model downloaded? progress to the status line) |
+| `gui_models.py` | The 'AI models' window: compact cards, NO scrolling area, ratings on one canvas, download with progress, delete (also models that are not in the catalog), state read by three threads at once |
+| `gui_prepare.py` | The two hooks of the runner: `ask_download` (main thread, asks once) and `prepare` (worker thread: Ollama running? model downloaded?) |
+| `processes.py` | Running programs for the picker (PowerShell `Get-Process` with a window title; `tasklist` for all names). Windows only, slow: call from a thread |
 | `gui_pager.py` | Page switch of the Clips tab: only one page of cards is built (10 in the list, 4 rows in the gallery). Measured: 400 cards at once = 75-105 s, nearly all of it widget building (reading the files = 0.02 s) |
 | `gui_gallery.py` | Gallery view of the Clips tab (compact cards, "Edit" opens the full card in a window) |
 | `gui_player.py` | In-app clip player: ffmpeg pictures + ffplay sound, no extra Python packages |
@@ -142,6 +144,12 @@ It is off by default and changes nothing when off.
 * Version 0.5.3.
 ```
 
+## Rules learned the hard way
+- Never put a tall stack of CTk widgets into a scrolling area: scrolling it fast lags and leaves stripes on some PCs (every CTk widget is several Windows windows; a label is three). Show one part at a time (Analysis tab sections), paginate lists (Clips), or draw many small things on ONE canvas (the ratings in the AI models window).
+- Build rarely used screens on first use, and run `apply_language` right after (a late-built widget is not translated otherwise; the Settings once stayed English in a Czech program). Check with a test that switches to Czech FIRST and then opens everything.
+- Slow things (Ollama, nvidia-smi, PowerShell) go to threads, each answer is shown when it arrives; remember the last answer on disk and show it at once.
+- Use 127.0.0.1, not localhost, for Ollama.
+
 ## Known quirk
 In headless tests (xvfb) a Tk callback of a clip thumbnail sometimes fails with `lambda() missing 1 required positional argument: 'e'`
 (seen with customtkinter 5.2.2 and 6.0.0, not reproducible on demand, only after cards were rebuilt many times). Nothing happens
@@ -149,6 +157,7 @@ In headless tests (xvfb) a Tk callback of a clip thumbnail sometimes fails with 
 with `lambda e=None:` - a stale call would then really play a clip. Report it if it ever shows up on a real PC.
 
 ## Testing without a screen
+Test servers that live in the same process as the window (a fake Ollama) can deadlock the test: a server thread that finalizes a Tk object waits for the Tk thread, which waits for the server. Call anything that blocks on the network from a thread while the test keeps running `app.update()`.
 Use `xvfb-run` on Linux for the window; a small fake Ollama HTTP server for the AI step; replace `clip_detector.transcribe`
 with a function returning fake segments (Whisper models are not needed to test the flow).
 

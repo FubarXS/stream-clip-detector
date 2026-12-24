@@ -284,6 +284,41 @@ CS.update({
     "Folders per stream and 'next to the recording': Settings (⚙) > Files & clips.":
         "Složky pro každý stream a ukládání vedle záznamu: Nastavení (⚙) > Soubory a klipy.",
 })
+CS.update({
+    'Delete this model': 'Smazat tento model',
+    'Delete AI model': 'Smazat AI model',
+    "Delete the AI model '{m}'? This frees about {s} GB of disk space. You can download it again later.": 'Smazat AI model „{m}“? Uvolní se asi {s} GB místa na disku. Později si ho můžeš stáhnout znovu.',
+    'Deleting...': 'Mažu...',
+    'Deleted:': 'Smazáno:',
+    'It was the selected model - choose another one.': 'Byl to vybraný model, vyber jiný.',
+    'Could not delete the model:': 'Model se nepodařilo smazat:',
+    'Other installed models': 'Ostatní nainstalované modely',
+    "and {n} more - see 'ollama list' in a terminal.": 'a dalších {n}: viz „ollama list“ v terminálu.',
+    'Choose from running programs...': 'Vybrat ze spuštěných programů...',
+    'Open the program first (for example DaVinci Resolve), then pick it from the list.': 'Nejdřív spusť program (třeba DaVinci Resolve) a pak ho vyber v seznamu.',
+    'Show all processes': 'Zobrazit všechny procesy',
+    'Add selected': 'Přidat vybrané',
+    'Loading...': 'Načítám...',
+    'Nothing found (this list works on Windows).': 'Nic nenalezeno (seznam funguje na Windows).',
+    'Quiet mode only. The analysis stops while one of these programs is open, frees the AI model from the graphics memory and goes on when you close it. Use the button below to pick them from the programs that are running now - no need to know their names.': 'Jen v tichém režimu. Analýza se zastaví, dokud je otevřený některý z těchto programů, uvolní AI model z paměti grafiky a po zavření pokračuje. Tlačítkem níže je vybereš ze spuštěných programů, názvy znát nemusíš.',
+    'No source': 'Chybí zdroj',
+    'Pick a video file or paste a Twitch VOD link.': 'Vyber videosoubor nebo vlož odkaz na Twitch VOD.',
+    'Stopping...': 'Zastavuji...',
+    'elapsed': 'uplynulo',
+    'no new output for {n} min (long files can be quiet; press Stop if it stays that way)': '{n} min žádný nový výstup (dlouhé soubory mohou mlčet; pokud to tak zůstane, stiskni Stop)',
+    'The analysis stopped with an error (see above).': 'Analýza skončila chybou (viz výše).',
+    'Downloading VOD...': 'Stahuji VOD...',
+    'VOD already downloaded - using': 'VOD je už stažený, používám',
+    'Download failed or cancelled.': 'Stahování selhalo nebo bylo zrušeno.',
+    'Ready. Pick a recording and press Start.': 'Připraveno. Vyber záznam a stiskni Start.',
+    'Clip suggestions (why picked, AI rating, hashtags, meme ideas) appear here.': 'Návrhy klipů (proč byly vybrány, hodnocení AI, hashtagy, nápady na memy) se ukážou tady.',
+    'Other language': 'Jiný jazyk',
+    'Strong': 'Silná',
+    'Other': 'Jiný',
+    'one per line': 'jedno na řádek',
+    'Results': 'Výsledky',
+})
+CS.update({"✓  Saved": "✓  Uloženo"})
 _CS = {" ".join(k.split()): v for k, v in CS.items()}
 
 

@@ -8,7 +8,7 @@ import time
 import urllib.error
 import urllib.request
 
-BASE = "http://localhost:11434"
+BASE = "http://127.0.0.1:11434"  # not "localhost": Windows tries the IPv6 address ::1 first, which can cost seconds
 NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
@@ -61,6 +61,23 @@ def free_gb(path=None):
         return shutil.disk_usage(p).free / 1e9
     except OSError:
         return None
+
+
+def delete(tag, base=None):
+    """Delete an installed model (frees its disk space). Returns (ok, message). Ollama keeps the files other models share."""
+    req = urllib.request.Request((base or BASE) + "/api/delete", json.dumps({"model": tag}).encode(),
+                                 {"Content-Type": "application/json"}, method="DELETE")
+    try:
+        urllib.request.urlopen(req, timeout=30).close()
+        return True, ""
+    except urllib.error.HTTPError as e:
+        try:
+            msg = json.load(e).get("error", "")
+        except Exception:
+            msg = ""
+        return False, msg or f"Ollama answered with an error ({e.code})."
+    except Exception as e:
+        return False, str(e)
 
 
 def pull(tag, on_progress, cancelled=lambda: False, base=None):

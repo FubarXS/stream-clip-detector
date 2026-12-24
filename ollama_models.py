@@ -4,7 +4,7 @@ import subprocess
 import urllib.request
 
 
-def installed(url="http://localhost:11434/api/tags", timeout=2):
+def installed(url="http://127.0.0.1:11434/api/tags", timeout=2):
     """[(name, size in GB)] of the installed models, or None when Ollama is not running."""
     try:
         with urllib.request.urlopen(url, timeout=timeout) as r:
@@ -22,3 +22,21 @@ def gpu_gb():
         return max(float(x) for x in out.split()) / 1024
     except Exception:
         return None
+
+
+def load_cache(path):
+    """The last known (models, graphics memory) from the previous run, or None. Shown at once while Ollama is asked again."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        return [(str(n), float(g)) for n, g in d["models"]], d.get("vram") or None
+    except Exception:
+        return None
+
+
+def save_cache(path, models, vram):
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"models": models, "vram": vram}, f)
+    except OSError:
+        pass

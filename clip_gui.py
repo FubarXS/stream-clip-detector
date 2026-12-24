@@ -85,7 +85,8 @@ class App(LayoutMixin, SettingsMixin, Blocks, RunnerMixin, SourceMixin, Insights
 
     def count_kw(self):
         c = [len(self.words(k)) for k in ("kw_en", "kw_cs", "kw_strong")]
-        self.kw_info.configure(text=f"English: {c[0]} · Other: {c[1]} · Strong: {c[2]}   (one per line)")
+        T = self.tr
+        self.kw_info.configure(text=f"{T('English')}: {c[0]} · {T('Other')}: {c[1]} · {T('Strong')}: {c[2]}   ({T('one per line')})")
 
     def start_dir(self, key):
         """Folder where a file window opens: the last one used for THIS purpose (None = let Windows decide)."""
@@ -152,7 +153,7 @@ class App(LayoutMixin, SettingsMixin, Blocks, RunnerMixin, SourceMixin, Insights
 
     def save(self):
         self.save_cfg()
-        self.save_btn.configure(text="✓  Saved")
+        self.save_btn.configure(text=self.tr("✓  Saved"))
         self.after(1500, lambda: self.save_btn.configure(text=self.tr("Save")))
 
     def tr(self, s):
@@ -184,13 +185,13 @@ class App(LayoutMixin, SettingsMixin, Blocks, RunnerMixin, SourceMixin, Insights
         if not self.running:
             self.status.configure(text=self.tr("Ready"))
         self.view_seg.configure(values=[self.tr(v) for v in self.VIEWS])
-        self.view_seg.set(self.tr(self.view_name))
+        self.view_seg.set("" if self.view_name == "Settings" else self.tr(self.view_name))
+        self.count_kw()  # the line under the keyword lists
         self.section_seg.configure(values=[self.tr(s) for s in self.SECTIONS])  # the parts of the Analysis tab
         self.section_seg.set(self.tr(self.section_name))
-        if getattr(self, "page_seg", None) is not None and self.settings_win.winfo_exists():  # the pages of the Settings window
+        if self.settings_panel is not None:  # the pages of the Settings
             self.page_seg.configure(values=[self.tr(p) for p in PAGES])
             self.page_seg.set(self.tr(self.page_name))
-            self.settings_win.title(self.tr("Settings"))
         self.clips_panel.relabel()
         if self.view_name == "Clips":
             self.clips_panel.refresh(self.clips_panel.items)

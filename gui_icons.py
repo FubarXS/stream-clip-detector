@@ -1,5 +1,7 @@
 """Small line icons for the clips window (trash, edit, copy, list, gallery), drawn with Pillow at run time in the brand
 text color - no extra files to ship. Without Pillow every icon button falls back to a short translated word."""
+import math
+
 import customtkinter as ctk
 
 from brand import TEXT, BTN, BTN_H, SEL, SEL_H, BORDER, RADIUS_MD
@@ -64,7 +66,18 @@ def _grid(d, c, w):  # four rounded squares, 5 px each with a 2 px gap
         d.rounded_rectangle([x * P * K, y * P * K, (x + 5) * P * K - 1, (y + 5) * P * K - 1], radius=1.3 * P * K, fill=c)
 
 
-DRAW = {"trash": _trash, "edit": _edit, "copy": _copy, "list": _list, "grid": _grid}
+def _gear(d, c, w):  # settings: a cogwheel with 8 teeth and a round hole
+    pts = []
+    for i in range(8):  # one tooth = 4 corners: root, root, tip, tip (angles in turns of the wheel)
+        a = i * math.tau / 8
+        for da, r in ((-0.30, 8.0), (-0.17, 10.6), (0.17, 10.6), (0.30, 8.0)):
+            ang = a + da
+            pts.append(((12 + r * math.cos(ang)) * K, (12 + r * math.sin(ang)) * K))
+    d.polygon(pts, outline=c, width=w)
+    d.ellipse([(12 - 3.4) * K, (12 - 3.4) * K, (12 + 3.4) * K, (12 + 3.4) * K], outline=c, width=w)
+
+
+DRAW = {"trash": _trash, "edit": _edit, "copy": _copy, "list": _list, "grid": _grid, "gear": _gear}
 
 
 def centered(im):

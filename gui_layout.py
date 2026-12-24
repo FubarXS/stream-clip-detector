@@ -1,16 +1,19 @@
 """The main window layout. Colors and widget styles come from brand.py."""
+import os
 import threading
+import time
 import webbrowser
 import customtkinter as ctk
 
 from brand import (BG, PANEL_BORDER, BORDER, BORDER_H, TEXT, MUTED, DIM, ACCENT, RADIUS_LG, KOFI_URL, VERSION,
-                   BTN2, COMBO, ENTRY, BOX, SEG, TABS, SWITCH, BrandButton, image, window_icon)
+                   BTN, BTN_H, SEL, SEL_H, BTN2, COMBO, ENTRY, BOX, SEG, TABS, SWITCH, BrandButton, image, window_icon)
 from gui_clips import ClipsPanel
 from gui_stats import StatsPanel
-from gui_config import MODELS, LANGS
+from gui_config import MODELS, LANGS, DATA
 import ollama_models
 import gui_models
 from gui_widgets import FitButton
+from gui_icons import icon as draw_icon, icon_button
 
 
 class LayoutMixin:
@@ -34,6 +37,7 @@ class LayoutMixin:
         self.right = right = ctk.CTkFrame(self, fg_color="transparent")
         right.grid(row=1, column=1, sticky="nsew", padx=(6, 14))
         self.build_right(right, cfg)
+        self.settings_panel, self.last_view = None, "Analysis"
         self.clips_panel = ClipsPanel(self, self)
         self.stats_panel = StatsPanel(self, self)
         self.update_game_hint()
@@ -60,11 +64,19 @@ class LayoutMixin:
             pass
 
     def set_view(self, name):
-        """Switch between the Stats, Analysis and Clips tabs (inside this one window)."""
+        """Switch between the Stats, Analysis and Clips tabs and the Settings (inside this one window)."""
         self.view_name = name
-        for w in (self.left, self.right, self.clips_panel, self.stats_panel):
-            w.grid_remove()
-        if name == "Clips":
+        for w in (self.left, self.right, self.clips_panel, self.stats_panel, self.settings_panel):
+            if w is not None:
+                w.grid_remove()
+        if name != "Settings":
+            self.last_view = name  # the gear button goes back here
+        if name == "Settings":
+            if self.settings_panel is None:  # built on the first visit; its texts need the current language
+                self.settings_panel = self.build_settings_panel()
+                self.apply_language(self.lang)
+            self.settings_panel.grid(row=1, column=0, columnspan=2, sticky="nsew", padx=14)
+        elif name == "Clips":
             if self.clips_dirty:  # the cards are built only when the tab is opened (faster start)
                 self.load_clips()
             self.clips_panel.grid(row=1, column=0, columnspan=2, sticky="nsew", padx=14)
@@ -74,18 +86,36 @@ class LayoutMixin:
         else:
             self.left.grid()
             self.right.grid()
-        self.view_seg.set(self.tr(name))
+        self.view_seg.set("" if name == "Settings" else self.tr(name))  # no tab is selected in the Settings
+        self.gear.configure(fg_color=SEL if name == "Settings" else BTN, hover_color=SEL_H if name == "Settings" else BTN_H)
+
+    def toggle_settings(self):
+        """The gear: to the Settings, and from there back to the tab you came from."""
+        self.set_view(self.last_view if self.view_name == "Settings" else "Settings")
 
     def show_view(self, choice):
         self.set_view(self.VIEWS[self.view_seg.cget("values").index(choice)])
 
     def refresh_models(self):
-        """Ask Ollama and the GPU in a background thread (nvidia-smi can take seconds); poll() shows the answer."""
-        def work():
+        """Ask Ollama and the graphics card at the same time, each in its own thread: the list of models must not wait
+        for nvidia-smi (seconds on some PCs). poll() shows every answer as it comes; a line in the log says what was slow."""
+        def slow(what, t0):
+            if time.time() - t0 > 2:
+                self.q.put(("log", f"{what} took {time.time() - t0:.1f} s.\n"))
+
+        def ask_ollama():
+            t0 = time.time()
+            self.q.put(("models", (ollama_models.installed(), getattr(self, "_vram", None))))
+            slow("Asking Ollama", t0)
+
+        def ask_gpu():
+            t0 = time.time()
             if not hasattr(self, "_vram"):
                 self._vram = ollama_models.gpu_gb()
-            self.q.put(("models", (ollama_models.installed(), self._vram)))
-        threading.Thread(target=work, daemon=True).start()
+                slow("Reading the graphics card (nvidia-smi)", t0)
+            self.q.put(("vram", self._vram))
+        for target in (ask_ollama, ask_gpu):
+            threading.Thread(target=target, daemon=True).start()
 
     def render_models(self):
         T, data = self.tr, getattr(self, "models_data", None)
@@ -102,7 +132,7 @@ class LayoutMixin:
         txt = T("Installed:") + " " + ", ".join(f"{n} ({s:.1f} GB){'*' if vram and s > vram * 0.85 else ''}" for n, s in models)
         if vram:
             txt += f"\n{T('GPU memory')}: {vram:.0f} GB. " + T("* = probably too large for your GPU memory (much slower).")
-        self.models_lbl.configure(text=txt)
+        self.models_lbl.configure(text=txt + ("  …" if getattr(self, "models_stale", False) else ""))
 
     def build_header(self):
         head = ctk.CTkFrame(self, fg_color="transparent")
@@ -121,8 +151,9 @@ class LayoutMixin:
                                                height=46, font=ctk.CTkFont(size=15, weight="bold"), **SEG)
         self.view_seg.set(self.tr("Analysis"))
         self.view_seg.pack(fill="x", pady=(12, 0))  # full-width tab bar
-        FitButton(head, text="⚙  Settings", width=120, height=32, command=self.open_settings,
-                  **BTN2).place(relx=1.0, rely=0.0, anchor="ne")
+        self.gear = icon_button(head, "gear", "Settings", self.toggle_settings, self.tr, width=44, height=38)
+        self.gear.configure(image=draw_icon("gear", 22))
+        self.gear.place(relx=1.0, rely=0.0, anchor="ne")
 
     def build_left(self, left):
         src = self.card(left, "Source & output")
@@ -217,7 +248,11 @@ class LayoutMixin:
         self.models_lbl = ctk.CTkLabel(ai, text="", text_color=MUTED, font=ctk.CTkFont(size=11), justify="left",
                                        wraplength=380, anchor="w")
         self.models_lbl.pack(anchor="w", padx=16, pady=(2, 4))
-        self.after(700, self.refresh_models)
+        cached = ollama_models.load_cache(os.path.join(DATA, "ollama_cache.json"))
+        if cached:  # shown at once; the real answer replaces it within a moment
+            self.models_data, self.models_stale = cached, True
+            self.render_models()
+        self.after(100, self.refresh_models)
         self.slider(ai, "Minimum funny rating", "min_funny", 1, 9, 1,
                     "Only clips the AI rates at least this high (out of 10) are kept. With AI on, a wider pool of "
                     "candidates is checked than normal.")
@@ -257,8 +292,8 @@ class LayoutMixin:
         self.log.pack(fill="both", expand=True)
         self.results = ctk.CTkTextbox(self.tabs.add("Results"), font=mono, wrap="word", **BOX)
         self.results.pack(fill="both", expand=True)
-        self.log.insert("end", "Ready. Pick a recording and press Start.\n")
-        self.results.insert("end", "Clip suggestions (why picked, AI rating, hashtags, meme ideas) appear here.\n")
+        self.log.insert("end", self.tr("Ready. Pick a recording and press Start.") + "\n")
+        self.results.insert("end", self.tr("Clip suggestions (why picked, AI rating, hashtags, meme ideas) appear here.") + "\n")
 
     def build_bar(self):
         bar = ctk.CTkFrame(self, fg_color="transparent")

@@ -16,7 +16,7 @@ It does **not** depend on chat: it listens to loudness and to what you say. Ever
 - Clip format: MP4, MOV (DaVinci Resolve with several audio tracks) or MKV.
 - **Quiet mode** (Work speed): the analysis works at about half speed and pauses while DaVinci Resolve (or other programs you list) is open, so you can edit or play meanwhile. A graphics card cannot give priority to other programs, so the analysis takes about twice as long.
 - **Settings** (⚙ in the top right corner): interface language, where and how clips are saved, processor and Work speed. The Analysis tab keeps only what one analysis needs.
-- **AI models window** (AI suggestions > "AI models..."): ready-made models with quality, speed and size, downloaded through Ollama with a progress bar. A missing model is downloaded before an analysis (after you confirm).
+- **AI models window** (AI suggestions > "AI models..."): ready-made models with quality, speed and size, downloaded through Ollama with a progress bar and removable again. A missing model is downloaded before an analysis (after you confirm).
 - **A folder for each stream** (on by default): every recording or Twitch VOD gets its own subfolder, so the Clips tab stays fast and results of different streams never mix.
 
 ## Install (Windows)

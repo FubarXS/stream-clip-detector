@@ -10,7 +10,8 @@ import traceback
 from tkinter import filedialog, messagebox
 
 from gui_dialogs import ask_text
-import gui_models
+import gui_prepare
+import ollama_models
 import hashtag_stats as hs
 
 from gui_config import NOWIN, LOWPRI, DATA, HERE, worker_cmd
@@ -28,14 +29,14 @@ class RunnerMixin:
     def start(self, measure=False, finished=None):
         cfg = self.collect()
         if not finished and not cfg["video"] and not cfg["url"]:
-            messagebox.showwarning("No source", "Pick a video file or paste a Twitch VOD link.")
+            messagebox.showwarning(self.tr("No source"), self.tr("Pick a video file or paste a Twitch VOD link."))
             return
         if not finished and cfg["video"] and cfg["url"]:
             messagebox.showwarning(self.tr("Two sources"), self.tr("Both a file and a link are filled in. Clear one of them."))
             return
         self.save_cfg(cfg)  # the settings as the user typed them; the automatic hashtags are only added for this run
         cfg = self.with_auto_tags(cfg, bool(finished))
-        self.pull_ok = not measure and gui_models.ask_download(self, cfg, bool(finished))  # a missing AI model: download it first?
+        self.pull_ok = not measure and gui_prepare.ask_download(self, cfg, bool(finished))  # a missing AI model: download it first?
         self.cancel, self.running, self.t0, self.status_text = False, True, time.time(), "Starting..."
         self.last_out = time.time()
         self.measuring, self.finished_run = measure, bool(finished)
@@ -99,6 +100,11 @@ class RunnerMixin:
             self.q.put(("log", self.tr("Hashtags from your statistics:") + " " + " ".join(auto) + "\n"))
         return {**cfg, "proven_tags": " ".join(mine + auto)}
 
+    def save_models_cache(self):
+        models, vram = self.models_data
+        if models is not None:  # what the next start shows at once
+            ollama_models.save_cache(os.path.join(DATA, "ollama_cache.json"), models, vram)
+
     @staticmethod
     def quiet_flags(cfg):
         """Quiet mode: the engine works at about half speed and pauses while the chosen programs run (see quiet.py)."""
@@ -114,7 +120,7 @@ class RunnerMixin:
     def worker(self, cfg, measure=False, finished=None):
         try:
             if not measure:
-                gui_models.prepare(self, cfg, bool(finished), self.pull_ok)  # Ollama running? model there (or downloaded)?
+                gui_prepare.prepare(self, cfg, bool(finished), self.pull_ok)  # Ollama running? model there (or downloaded)?
                 if self.cancel:
                     return
             if finished:
@@ -134,16 +140,16 @@ class RunnerMixin:
                         if vid and vid.group(1) in f and f.lower().endswith(VIDEO_EXT)]
                 if have:  # downloaded before (for example by the loudness measurement): do not download again
                     video = max(have, key=os.path.getmtime)
-                    self.q.put(("log", f"VOD already downloaded - using {os.path.basename(video)}\n"))
+                    self.q.put(("log", self.tr("VOD already downloaded - using") + f" {os.path.basename(video)}\n"))
                 else:
-                    self.q.put(("log", "Downloading VOD...\n"))
+                    self.q.put(("log", self.tr("Downloading VOD...") + "\n"))
                     rc = self.exec([*worker_cmd("yt_dlp"), "--newline", "--no-warnings", "-N", "4", "-o",
                                     os.path.join(dl, "%(id)s.%(ext)s"), "--progress-template",
                                     "download:@@Downloading VOD %(progress._percent_str)s  %(progress._speed_str)s  "
                                     "ETA %(progress._eta_str)s", cfg["url"]])
                     files = [os.path.join(dl, f) for f in os.listdir(dl) if f.lower().endswith(VIDEO_EXT)]
                     if self.cancel or rc != 0 or not files:
-                        self.q.put(("log", "Download failed or cancelled.\n"))
+                        self.q.put(("log", self.tr("Download failed or cancelled.") + "\n"))
                         return
                     video = max(files, key=os.path.getmtime)
             if measure:
@@ -182,7 +188,7 @@ class RunnerMixin:
             cmd += ["--format", cfg["clip_format"]]
             cmd += self.save_flags(cfg) + self.quiet_flags(cfg)
             if self.exec(cmd) != 0 and not self.cancel:
-                self.q.put(("log", "\nThe analysis stopped with an error (see above).\n"))
+                self.q.put(("log", "\n" + self.tr("The analysis stopped with an error (see above).") + "\n"))
         except Exception:
             self.q.put(("log", traceback.format_exc()))
         finally:
@@ -235,8 +241,14 @@ class RunnerMixin:
                 elif kind == "status":
                     self.status_text = text
                 elif kind == "models":
-                    self.models_data = text
+                    self.models_data, self.models_stale = text, False
                     self.render_models()
+                    self.save_models_cache()
+                elif kind == "vram":
+                    m = getattr(self, "models_data", None)
+                    self.models_data = (m[0] if m else None, text)
+                    self.render_models()
+                    self.save_models_cache()
                 elif kind == "measure":
                     self.measure_result = json.loads(text)
                     self.show_measure()
@@ -275,6 +287,6 @@ class RunnerMixin:
         elif self.running:
             el = int(time.time() - self.t0)
             idle = int(time.time() - self.last_out)
-            warn = f"   ·   no new output for {idle // 60} min (long files can be quiet; press Stop if it stays that way)" if idle > 120 else ""
-            self.status.configure(text=f"{self.status_text}   ·   elapsed {el // 60}:{el % 60:02d}{warn}")
+            warn = "   ·   " + self.tr("no new output for {n} min (long files can be quiet; press Stop if it stays that way)").format(n=idle // 60) if idle > 120 else ""
+            self.status.configure(text=f"{self.tr(self.status_text)}   ·   {self.tr('elapsed')} {el // 60}:{el % 60:02d}{warn}")
         self.after(250, self.poll)
