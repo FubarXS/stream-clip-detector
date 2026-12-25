@@ -30,6 +30,7 @@ from gui_widgets import Blocks, Tip
 from gui_strings import CS, tr as tr_text
 from gui_runner import RunnerMixin
 from gui_source import SourceMixin
+from gui_update import check_updates
 
 
 class App(LayoutMixin, SettingsMixin, Blocks, RunnerMixin, SourceMixin, InsightsMixin, ctk.CTk):
@@ -55,14 +56,14 @@ class App(LayoutMixin, SettingsMixin, Blocks, RunnerMixin, SourceMixin, Insights
         V = self.vars = {}
         # last folder of each file window; the recording and the finished clips are remembered separately
         self.dirs = {k: str(cfg.get(k + "_dir", "")) for k in ("video", "clips", "stats")}
-        for k in ("video", "url", "out", "secret", "llm_model", "game", "extra_tags", "audio_track", "clips_view", "proven_tags", "pause_apps"):
+        for k in ("video", "url", "out", "secret", "llm_model", "game", "extra_tags", "audio_track", "clips_view", "proven_tags", "pause_apps", "skip_version"):
             V[k] = tk.StringVar(value=str(cfg[k]))
         for k in NUM:
             try:
                 V[k] = tk.DoubleVar(value=float(cfg[k]))
             except Exception:
                 V[k] = tk.DoubleVar(value=float(DEFAULTS[k]))
-        for k in ("whisper", "cut", "loud_on", "llm_on", "ai_scan", "save_transcript", "save_info", "reuse_transcript", "out_beside", "out_per_stream", "auto_tags"):
+        for k in ("whisper", "cut", "loud_on", "llm_on", "ai_scan", "save_transcript", "save_info", "reuse_transcript", "out_beside", "out_per_stream", "auto_tags", "check_updates"):
             V[k] = tk.BooleanVar(value=bool(cfg[k]))
         pick = lambda d, v, default: next((n for n, c in d.items() if c == v), default)
         self.model_name = tk.StringVar(value=pick(MODELS, cfg["model"], "Balanced"))
@@ -78,6 +79,8 @@ class App(LayoutMixin, SettingsMixin, Blocks, RunnerMixin, SourceMixin, Insights
         self.setup_source()
         self.apply_language(self.lang)
         self.after(250, self.poll)
+        if V["check_updates"].get():
+            self.after(1500, lambda: check_updates(self))
 
     # ---------- helpers ----------
     def words(self, key):
@@ -136,6 +139,7 @@ class App(LayoutMixin, SettingsMixin, Blocks, RunnerMixin, SourceMixin, Insights
             "clips_view": v["clips_view"].get(), **{k + "_dir": d for k, d in self.dirs.items()},
             "secret": v["secret"].get().strip(), "secret_back": i("secret_back"),
             "audio_track": v["audio_track"].get(), "tag_pool": i("tag_pool"),
+            "check_updates": v["check_updates"].get(), "skip_version": v["skip_version"].get(),
             "ui_lang": self.lang, "game": v["game"].get().strip(), "extra_tags": v["extra_tags"].get().strip(), "proven_tags": v["proven_tags"].get().strip(),
             "llm_on": v["llm_on"].get(), "auto_tags": v["auto_tags"].get(), "ai_scan": v["ai_scan"].get(), "llm_model": v["llm_model"].get().strip(), "min_funny": i("min_funny"),
             **{k: "\n".join(self.words(k)) for k in ("kw_en", "kw_cs", "kw_strong")},
@@ -210,7 +214,7 @@ class App(LayoutMixin, SettingsMixin, Blocks, RunnerMixin, SourceMixin, Insights
             return
         for k in NUM:
             self.vars[k].set(float(DEFAULTS[k]))
-        for k in ("whisper", "cut", "loud_on", "llm_on", "ai_scan", "save_transcript", "save_info", "reuse_transcript"):
+        for k in ("whisper", "cut", "loud_on", "llm_on", "ai_scan", "save_transcript", "save_info", "reuse_transcript", "check_updates"):
             self.vars[k].set(DEFAULTS[k])
         first = lambda d, v: next(n for n, c in d.items() if c == v)
         self.model_name.set(first(MODELS, DEFAULTS["model"]))

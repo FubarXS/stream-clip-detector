@@ -319,6 +319,21 @@ CS.update({
     'Results': 'Výsledky',
 })
 CS.update({"✓  Saved": "✓  Uloženo"})
+CS.update({  # 0.10.0: self-update
+    "Updates": "Aktualizace",
+    "Check for a new version at start": "Při spuštění zkontrolovat novou verzi",
+    "Check now": "Zkontrolovat teď",
+    "Could not check for updates.": "Nepodařilo se zkontrolovat aktualizace.",
+    "You have the newest version.": "Máš nejnovější verzi.",
+    "A new version is available:": "Je dostupná nová verze:",
+    "Update": "Aktualizovat",
+    "Open download page": "Otevřít stránku ke stažení",
+    "Later": "Později",
+    "Skip this version": "Přeskočit tuto verzi",
+    "Downloading the update...": "Stahuji aktualizaci...",
+    "Wait for the analysis to finish, then press Update again.": "Počkej na dokončení analýzy a stiskni Aktualizovat znovu.",
+    "The update failed:": "Aktualizace se nepovedla:",
+})
 _CS = {" ".join(k.split()): v for k, v in CS.items()}
 
 

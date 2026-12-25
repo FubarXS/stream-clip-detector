@@ -53,7 +53,7 @@ Prefer not to run an exe at all? Use the Python install above - it has no warnin
 ## Good to know
 - Only analyze and download content you have the rights to. Respect the Terms of Service of the platforms.
 - Not affiliated with Twitch, TikTok, YouTube, Instagram, DaVinci Resolve or Ollama.
-- No analytics, no accounts. Nothing is uploaded anywhere by this program.
+- No analytics, no accounts. Nothing is uploaded anywhere by this program. At start it asks GitHub whether a newer version exists (switch it off in Settings > General).
 
 ## Changelog
 What changed in every version: [CHANGELOG.md](CHANGELOG.md).

@@ -42,6 +42,8 @@ The window never does heavy work itself: it starts helper programs as separate p
 | `gui_icons.py` | Icons drawn with Pillow at run time (trash, edit, copy, list, gallery), `icon_button`, the list/gallery `ViewToggle` |
 | `gui_source.py` | One-source rule (file OR Twitch link) and "save clips next to the recording" |
 | `gui_dialogs.py` | Small dialogs (game question) |
+| `updater.py` | Self-update: latest GitHub release, download, SHA-256 check, PowerShell swap script (replaces only what is in the zip; `clips` in the program folder survives). Result in `DATA/update_log.txt`. Needs the asset names and the `StreamClipDetector/` folder of `build-windows.yml` |
+| `gui_update.py` | The update window and the check at start |
 | `gui_config.py` | Defaults, option lists, reasons for defaults |
 | `gui_strings.py` | Czech texts (English text is the key) |
 | `brand.py` | ALL colors/styles (FubarXS brand: magma orange on black, no purple/blue) |

@@ -3,6 +3,13 @@
 All notable changes to Stream Clip Detector, newest first. Every release is one commit whose message is the text
 below; the same text is used as the GitHub release notes (see `PROJECT_NOTES.md`, "Changelog / commit messages").
 
+## 0.10.0 - 2026-12-25
+
+- New: the program can update itself. When a newer version is out, it shows what is new and offers "Update", "Later" or "Skip this version". "Update" downloads it, checks that the file is complete, restarts the program and keeps your clips and settings. It only checks and asks; nothing is installed without your click.
+- New: "Check now" and "Check for a new version at start" in Settings > General. The check is on by default and asks GitHub for the newest version number. Switch it off if you do not want that.
+- If you run the program from the source files, "Open download page" takes you to the new release instead.
+- Version 0.10.0.
+
 ## 0.9.0 - 2026-12-23
 
 - New: you can delete AI models you no longer use. Every installed model in the "AI models" window has a trash button (it asks first and says how much disk space it frees), and the new list "Other installed models" shows the models you installed yourself, so those can be removed too.

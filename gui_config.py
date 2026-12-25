@@ -62,7 +62,7 @@ DEFAULTS = {
     "top": "15", "before": "20", "after": "10", "gap": "60", "threshold": "3.0", "loud_db": "6",
     "model": "medium", "lang": "en", "device": "auto", "whisper": True, "cut": True, "loud_on": True,
     "save_transcript": True, "save_info": True, "reuse_transcript": True,
-    "clip_format": "mp4", "clips_view": "list",
+    "check_updates": True, "skip_version": "", "clip_format": "mp4", "clips_view": "list",
     "secret": "clip that", "secret_back": "45", "audio_track": "1",
     "ui_lang": "en", "game": "", "extra_tags": "", "proven_tags": "", "auto_tags": False, "llm_on": False, "ai_scan": False, "llm_model": "gemma3:12b", "min_funny": "5", "tag_pool": "50",
     "kw_en": "\n".join(keywords.KEYWORDS_EN), "kw_cs": "\n".join(keywords.KEYWORDS_CS), "kw_strong": "",

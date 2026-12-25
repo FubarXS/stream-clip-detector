@@ -13,6 +13,7 @@ import processes
 from brand import MUTED, OPTION, SEG, SWITCH, BTN2, VERSION, INPUT, TEXT, SEL, BORDER, BORDER_H
 from gui_config import DEVICES, FORMATS, WORK
 from gui_widgets import FitButton, Tip
+from gui_update import check_updates
 
 PAGES = ("General", "Files & clips", "Performance")  # the page buttons, left to right (English keys)
 WIDTH = 620  # the pages are a column of this width on the left; the window is much wider than a form needs
@@ -58,6 +59,10 @@ class SettingsMixin:
         self.lab(card, "Interface language", "The language of this program. The recognized speech language is set in the Analysis tab.")
         ctk.CTkOptionMenu(card, values=["English", "Čeština"], variable=self.ui_lang_var, width=140, command=self.set_lang,
                           **OPTION).pack(anchor="w", padx=16, pady=(2, 14))
+        card = self.card(page, "Updates")
+        switch(card, "Check for a new version at start", self.vars["check_updates"], top=2)
+        FitButton(card, text="Check now", width=110, height=30, command=lambda: check_updates(self, manual=True),
+                  **BTN2).pack(anchor="w", padx=16, pady=(8, 14))
         card = self.card(page, "Reset")
         ctk.CTkLabel(card, text="Puts every setting back to its default. Your keyword lists, file paths, secret word and AI model "
                                 "name stay as they are.", text_color=MUTED, font=ctk.CTkFont(size=11), justify="left",
